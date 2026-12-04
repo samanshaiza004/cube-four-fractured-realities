@@ -1,36 +1,28 @@
 # CUBE: The Four Fractured Realities
 
-An open-world battle royale that runs in the browser. Twenty players drop from a party blimp over the neon city of Vice. You loot chests, build cover, steal cars and outrun the shrinking reality storm. Last one standing holds the Cube.
+A single-player JRPG battle royale in a district of Vice. Choose Ethan, Saman, Kevin, or Nathan. Steal a taxi, get through a police roadblock, and follow Brendan's radio calls toward the Reality Engine. The storm closes as you explore and after each enemy round.
 
-Play: https://cube.carnival.science
+Play the local build by serving the `site/` directory, for example with `python3 -m http.server 8000 -d site` and opening `http://localhost:8000`. The production URL is https://cube.carnival.science.
 
-## Playing
+## Controls
 
-Use a desktop browser with a keyboard and mouse. Click the game to capture the mouse, and press Esc to pause.
+| | Desktop | Touch |
+| --- | --- | --- |
+| Walk or drive | WASD | Left stick |
+| Look | Click the street, then move the mouse. Arrow keys also work. | Drag the street |
+| Interact | E or click the prompt | Tap the prompt |
+| Enter or exit a car | F | Vehicle button |
+| Sprint / handbrake | Shift / Space | Hold Sprint / Brake |
+| Battle | Select a target, a position, and a command | Tap the same controls |
+| Pause | Esc or Pause | Pause |
 
-| Keys | Action |
-| --- | --- |
-| WASD, Shift, Space | Move, sprint, jump / skydive / glide |
-| Mouse | Look, shoot (left), aim down sights (right) |
-| 1–6, R | Pickaxe and item slots, reload |
-| Q, then Z / X / C | Build mode: wall, floor, ramp (10 scrap each) |
-| E / F | Open chests, pick up, shop / enter or exit vehicles |
-| M, Esc | Map, pause |
-
-Crew: Ethan, Saman, Kevin, Nathan and Brendan.
+Move once per round. A successful weakness hit grants one extra action that round. Gun attacks deal less damage to a target in cover, and strikes require close range. Heal before your turn ends if the enemy's next attack could finish you.
 
 ## Project layout
 
-- `src/head.html`: page markup and styles (`__COVER__` is replaced with the poster).
-- `src/game.js`: the game itself (weapons, building, vehicles, police, storm, bots, HUD).
-- `src/three.html`: three.js r160, inlined.
-- `src/models.html`: the city, cars and crew models.
-- `site/`: what Netlify serves (`index.html` is built, plus `poster.jpg`).
+- `src/head.html` contains the menus, HUD, and battle controls.
+- `src/game.js` contains exploration, vehicles, encounters, and the storm.
+- `src/three.html` and `src/models.html` contain the renderer library and Vice assets.
+- `site/` contains the files Netlify publishes.
 
-After editing anything in `src/`, rebuild with:
-
-```sh
-./build.sh
-```
-
-Commit `site/index.html` along with your source changes. Netlify publishes `site/` as it is, with no build step.
+Run `./build.sh` after editing source and commit the generated `site/index.html` alongside the changes. Netlify publishes `site/` as it is.

@@ -1,180 +1,145 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>CUBE: The Four Fractured Realities</title><meta name="description" content="Four minds. Four realities. One storm. An open-world battle royale in the neon city of Vice: drop in, loot, build, steal cars and outlast the reality storm."><meta property="og:title" content="CUBE: The Four Fractured Realities"><meta property="og:description" content="Four minds. Four realities. One catastrophic group project. A browser battle royale."><meta property="og:image" content="/poster.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M16 2 29 9v14L16 30 3 23V9z%22 fill=%22%23ff6fc8%22/%3E%3Cpath d=%22M16 2v28M3 9l13 7 13-7%22 stroke=%22%230b0716%22 stroke-width=%222%22 fill=%22none%22/%3E%3C/svg%3E"><style>
-:root{--pink:#ff6fc8;--cyan:#6fe6ff;--gold:#ffc861;--ink:#0b0716;--panel:#120c22e0;--line:#5b3f86;--hp:#74e892;--sh:#5fb8ff}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CUBE: The Four Fractured Realities</title>
+<meta name="description" content="Steal a ride, fight turn by turn, and outlast the storm in Vice. A browser JRPG battle royale.">
+<meta property="og:title" content="CUBE: The Four Fractured Realities">
+<meta property="og:description" content="Four minds. Four realities. One survivor.">
+<meta property="og:image" content="/poster.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:dark;--ink:#110c20;--violet:#271747;--pink:#ff70bd;--cyan:#69eaff;--gold:#ffd181;--paper:#f7f0ff;--muted:#d2c1e1;--line:#8968aa;--display:"Arial Narrow",system-ui,sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0b0716;color:#f6efff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-button{font:inherit;color:inherit;cursor:pointer;border:1px solid #7a55b0;border-radius:9px;background:#201338;padding:10px 16px;font-weight:800;letter-spacing:.02em}
-button:hover,button:focus-visible{background:#3a1f5c;outline:2px solid var(--pink);outline-offset:2px}
-button.primary{background:linear-gradient(90deg,#ff5fb7,#ff9d6b);border:0;color:#1a0a1c;font-size:18px;padding:14px 26px;box-shadow:0 8px 30px #ff5fb755}
-button.primary:hover{filter:brightness(1.08)}
-#view{position:fixed;inset:0;width:100%;height:100%;display:block;background:#15102c}
+body{margin:0;background:var(--ink);color:var(--paper);font:500 15px/1.4 system-ui,sans-serif;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hidden{display:none!important}
-kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid #8a6cc0;border-bottom-width:3px;border-radius:6px;background:#1c1230;font:700 12px ui-monospace,Consolas,monospace;color:#fff;text-align:center}
-.heading{font:italic 900 13px/1 system-ui,sans-serif;letter-spacing:.22em;color:var(--pink)}
-
-/* ---------- HUD */
+button{min-height:44px;font:inherit;font-weight:750;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--line);border-radius:5px;background:var(--violet);padding:8px 12px;touch-action:manipulation}
+button:hover:not(:disabled),button[aria-pressed=true]{background:#552754;border-color:var(--pink)}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button:disabled{color:#bbaec8;opacity:.58;cursor:default}
+button.primary{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+button.primary:hover:not(:disabled){background:var(--paper);border-color:var(--paper)}
+button small{display:block;color:var(--muted);font-weight:500}
+.label{color:var(--pink);font-weight:900;letter-spacing:.16em;font-size:.72rem;text-transform:uppercase}
+h1,h2,p{margin:0}
+h1,h2{font-family:var(--display);line-height:1}
+h2{font-size:clamp(1.45rem,4vw,2.7rem);font-weight:900}
+.screen{position:fixed;inset:0;z-index:5;display:grid;align-items:center;background:#110c20a6;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#menu{background:linear-gradient(90deg,#110c20 12%,#110c20e8 38%,#110c201c 86%),url(__COVER__) center 34% / cover}
+#menu .panel{margin-left:clamp(0px,5vw,80px);width:min(570px,100%);max-height:100%;overflow:auto;padding:8px 5px}
+#menu h1{font-size:clamp(3.4rem,12vw,8rem);font-style:italic;letter-spacing:-.07em}
+#menu h1 span{display:block;font-size:clamp(1.1rem,3vw,1.8rem);font-style:normal;letter-spacing:.025em;color:var(--pink);margin:5px 0 14px}
+#menu .intro{max-width:42ch;color:var(--muted)}
+#crew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:16px 0}
+#crew button{border-left:4px solid var(--crew);background:#271747e8}
+#crew button[aria-pressed=true]{background:#552754}
+#crew button small{font-size:.75rem}
+#controlsHelp{margin-top:12px;color:var(--muted);font-size:.78rem}
+#menuNote{color:var(--gold);margin-top:9px}
+.card{width:min(560px,100%);max-height:100%;overflow:auto;margin:auto;padding:clamp(16px,4vw,34px);background:var(--ink);border:1px solid var(--line);border-top:4px solid var(--pink);box-shadow:0 18px 70px #080510aa}
+.card h2{margin:10px 0 14px}
+.card p+p{margin-top:12px}
+.buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.setting{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;margin-top:12px}
+input{accent-color:var(--pink)}
 #hud{position:fixed;inset:0;pointer-events:none}
-#topInfo{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:stretch}
-.pill{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 14px;text-align:center;min-width:76px}
-.pill small{display:block;font-size:10px;letter-spacing:.18em;color:#bfa9e3;font-weight:800}
-.pill b{font:italic 900 22px/1.1 system-ui,sans-serif}
-#stormPill{min-width:170px}#stormPill b{font-size:17px;color:#e3b6ff}
-#feed{position:absolute;top:16px;left:16px;width:330px;display:flex;flex-direction:column;gap:5px}
-#feed div{background:#0f0a1dcc;border-left:3px solid var(--pink);padding:5px 10px;font-size:13px;border-radius:4px;animation:fadein .2s}
-#feed div.me{border-left-color:var(--gold);color:#ffe7ad}
-@keyframes fadein{from{opacity:0;transform:translateX(-10px)}}
-#mapWrap{position:absolute;top:14px;right:14px;width:190px}
-#mini{width:190px;height:190px;border-radius:14px;border:2px solid #8a64c8;background:#2a6f7a;display:block;box-shadow:0 8px 26px #0008}
-#district{margin-top:6px;font:italic 900 12px system-ui;letter-spacing:.16em;text-align:right;color:#ffd9f1;text-shadow:0 1px 4px #000}
-#stars{margin-top:4px;text-align:right;font-size:22px;letter-spacing:2px;color:#5a4a70;text-shadow:0 1px 3px #000}
-#stars i{font-style:normal}#stars i.on{color:#ffd55e;text-shadow:0 0 10px #ffb43d}
-#cash{margin-top:2px;text-align:right;font:italic 900 22px system-ui;color:#8dffb0;text-shadow:0 2px 6px #000}
-#vitals{position:absolute;left:18px;bottom:18px;width:300px}
-.bar{position:relative;height:22px;background:#0d0a19d9;border:1px solid #4b3a6b;border-radius:6px;overflow:hidden;margin-top:6px}
-.bar>i{position:absolute;inset:0 auto 0 0;width:100%;transition:width .12s}
-.bar>span{position:relative;display:block;padding:0 9px;font:800 13px/22px system-ui;text-shadow:0 1px 2px #000}
-#shieldBar>i{background:linear-gradient(90deg,#3b7cff,#6fd6ff)}#hpBar>i{background:linear-gradient(90deg,#33c46a,#9bff8f)}
-#mats{display:flex;gap:8px;align-items:center;margin-bottom:4px;font:800 14px system-ui}
-#mats .chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
-#mats .chip b{color:#ffcf9a}
-#hotbarWrap{position:absolute;right:18px;bottom:18px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-#ammoLine{font:italic 900 26px system-ui;text-shadow:0 2px 6px #000}#ammoLine small{font-size:15px;color:#cdbbe9}
-#hotbar{display:flex;gap:6px}
-.slot{position:relative;width:74px;height:62px;background:#0f0a1dd9;border:2px solid #3c2d57;border-radius:9px;display:flex;flex-direction:column;justify-content:center;align-items:center;font:900 11px system-ui;letter-spacing:.04em;text-align:center;padding:4px}
-.slot .k{position:absolute;top:2px;left:5px;font-size:10px;color:#9d89c4}
-.slot .n{position:absolute;bottom:2px;right:6px;font-size:11px;color:#fff}
-.slot.sel{transform:translateY(-6px);box-shadow:0 0 0 2px #fff,0 6px 16px #000a}
-.slot .ic{font-size:12px;line-height:1.1}
-#buildBar{display:flex;gap:6px}
-#buildBar div{background:#0f0a1dd9;border:2px solid #3c2d57;border-radius:8px;padding:5px 10px;font:800 12px system-ui}
-#buildBar div.sel{border-color:var(--cyan);box-shadow:0 0 12px #6fe6ff88}
-#cross{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%)}
-#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
-#cross:before{left:12px;top:0;width:2px;height:26px}#cross:after{top:12px;left:0;height:2px;width:26px}
-#cross.dot:before{height:4px;top:11px;width:4px;left:11px;border-radius:50%}#cross.dot:after{display:none}
-#hitmark{position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%) rotate(45deg);opacity:0}
-#hitmark:before,#hitmark:after{content:"";position:absolute;background:#fff}
-#hitmark:before{left:14px;top:0;width:2px;height:30px}#hitmark:after{top:14px;left:0;height:2px;width:30px}
-#hitmark.kill:before,#hitmark.kill:after{background:#ff4b6e}
-#prompt{position:absolute;left:50%;top:calc(50% + 46px);transform:translateX(-50%);background:#0f0a1de6;border:1px solid #8b66c9;border-radius:8px;padding:7px 12px;font:700 14px system-ui;white-space:nowrap}
-#progress{position:absolute;left:50%;top:calc(50% + 92px);transform:translateX(-50%);width:200px;height:8px;background:#0f0a1de6;border-radius:6px;overflow:hidden;border:1px solid #8b66c9}
-#progress i{display:block;height:100%;width:0;background:var(--cyan)}
-#toast{position:absolute;left:50%;top:92px;transform:translateX(-50%);max-width:min(620px,90vw);text-align:center;background:#1a0f30ee;border:1px solid var(--pink);border-radius:12px;padding:10px 18px;font:800 15px system-ui;opacity:0;transition:opacity .25s}
-#toast.on{opacity:1}
-#banner{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);font:italic 900 clamp(28px,5vw,58px)/1 system-ui;letter-spacing:.04em;color:#fff;text-shadow:0 4px 24px #ff4fb3,0 2px 0 #7b2cff;opacity:0;transition:opacity .3s;text-align:center;white-space:nowrap}
-#banner small{display:block;font-size:.34em;letter-spacing:.3em;color:#ffd9f1;margin-top:10px}
-#banner.on{opacity:1}
-#carHud{position:absolute;right:18px;bottom:96px;text-align:right}
-#mph{font:italic 900 46px/1 system-ui;text-shadow:0 2px 10px #000}#mph small{font-size:14px;color:#d9c7f5}
-#carHp{width:180px;margin-left:auto}#carHp>i{background:linear-gradient(90deg,#ff8a4c,#ffd36a)}
-#radioLine{font:800 12px system-ui;color:#ffb3e3;margin-top:4px}
-#scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0 31vmin,#000 31.4vmin);opacity:0}
-#scope:before,#scope:after{content:"";position:absolute;background:#000c}
-#scope:before{left:50%;top:0;bottom:0;width:1px}#scope:after{top:50%;left:0;right:0;height:1px}
-#stormFx{position:absolute;inset:0;background:radial-gradient(circle,#7a2bff22 30%,#a43bffaa 100%);opacity:0;transition:opacity .4s}
-#hurtFx{position:absolute;inset:0;background:radial-gradient(circle,transparent 45%,#ff1d4a88 100%);opacity:0}
-#dmgLayer{position:absolute;inset:0;overflow:hidden}
-.dmg{position:absolute;font:italic 900 22px system-ui;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;transform:translate(-50%,-50%);white-space:nowrap}
-.dmg.head{color:#ffd23f;font-size:27px}.dmg.shield{color:#7cc8ff}
-.dirHit{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;border-top:6px solid #ff3d5e;opacity:0}
-#bigMapWrap{position:absolute;inset:0;background:#07040fcc;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}
-#bigMap{width:min(80vh,92vw);height:min(80vh,92vw);border-radius:16px;border:2px solid #8a64c8;background:#2a6f7a}
-#bigMapWrap p{margin:0;font:700 13px system-ui;color:#cdbbe9}
-
-/* ---------- Menus */
-.screen{position:fixed;inset:0;z-index:5;display:flex}
-#menu{background:#0b0716}
-#menu .cover{position:absolute;inset:-40px;background-size:cover;background-position:50% 40%;filter:blur(22px) saturate(1.2) brightness(.7)}
-#menu .poster{position:absolute;right:clamp(18px,5vw,80px);top:50%;transform:translateY(-50%) rotate(1.5deg);height:min(88vh,900px);aspect-ratio:2/3;border-radius:14px;box-shadow:0 30px 80px #000d,0 0 0 1px #ff6fc855,0 0 60px #a04dff55}
-@media (max-width:1100px){#menu .poster{display:none}#menu .cover{filter:blur(6px) brightness(.55)}}
-#menu .tint{position:absolute;inset:0;background:linear-gradient(90deg,#0b0716f5 0%,#0b0716d0 34%,#0b071640 62%,transparent),linear-gradient(0deg,#0b0716cc,transparent 40%)}
-#menu .col{position:relative;margin:auto auto auto clamp(18px,6vw,90px);width:min(520px,92vw);max-height:100%;overflow:auto;padding:28px 0}
-#menu h1{margin:10px 0 6px;font:italic 900 clamp(48px,8vw,94px)/.88 system-ui,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:#fff;text-shadow:0 6px 30px #ff4fb377}
-#menu h1 em{display:block;margin-top:8px;font-style:italic;color:var(--pink);font-size:.3em;letter-spacing:.06em;line-height:1.1}
-.tag{color:#e8dcff;font-size:16px;line-height:1.5;margin:8px 0 18px;max-width:460px}
-.label{font:900 11px system-ui;letter-spacing:.2em;color:#bfa9e3;margin:14px 0 7px}
-#crew{display:flex;flex-wrap:wrap;gap:7px}
-#crew button,#diff button{padding:8px 12px;font-size:13px;background:#160d29cc}
-#crew button.sel,#diff button.sel{border-color:var(--pink);background:#3c1748;box-shadow:0 0 0 1px var(--pink)}
-#diff{display:flex;gap:7px}
-.go{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
-#statLine{font:700 13px system-ui;color:#cdbbe9}
-.controls{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px;color:#e4d8fa;margin-top:8px;align-items:center}
-#menuNote{margin-top:12px;color:#ffb3c8;font-size:13px;min-height:1em}
-.modal{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:#07040fb8;padding:16px}
-.card{width:min(560px,96vw);max-height:92vh;overflow:auto;background:#130b24f5;border:1px solid #8a64c8;border-radius:16px;padding:22px 24px;box-shadow:0 20px 60px #000c}
-.card h2{margin:6px 0 14px;font:italic 900 34px/1 system-ui}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;font-size:14px}
-.row input[type=range]{width:200px;accent-color:var(--pink)}
-.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-#resTitle{font:italic 900 clamp(40px,7vw,72px)/1 system-ui;margin:4px 0 6px}
-#resTitle.win{color:var(--gold);text-shadow:0 0 30px #ffb43d88}
-#resSub{color:#e4d8fa;margin:0 0 14px}
-.statsGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.statsGrid div{background:#1d1233;border:1px solid #4b3a6b;border-radius:10px;padding:10px;text-align:center}
-.statsGrid b{display:block;font:italic 900 24px system-ui}.statsGrid small{font-size:10px;letter-spacing:.14em;color:#bfa9e3;font-weight:800}
-#shopList{display:grid;gap:8px}
-#shopList button{display:flex;justify-content:space-between;align-items:center;text-align:left;font-weight:700}
-#shopList button b{color:#8dffb0}
-#shopList button span small{display:block;font-weight:500;color:#cdbbe9;font-size:12px}
-@media (max-width:760px){#feed{width:220px;font-size:12px}#mapWrap{width:130px}#mini{width:130px;height:130px}.slot{width:52px;height:50px;font-size:9px}#vitals{width:200px}.statsGrid{grid-template-columns:repeat(2,1fr)}}
-</style></head><body>
-<canvas id="view" tabindex="0" aria-label="Game view"></canvas>
-<div id="hud" class="hidden">
-  <div id="feed"></div>
-  <div id="topInfo"><div class="pill"><small>ALIVE</small><b id="alive">20</b></div><div class="pill"><small>ELIMS</small><b id="elims">0</b></div><div class="pill" id="stormPill"><small id="stormLabel">STORM FORMS IN</small><b id="stormTime">1:00</b></div></div>
-  <div id="mapWrap"><canvas id="mini" width="380" height="380"></canvas><div id="district"></div><div id="stars"></div><div id="cash">$0</div></div>
-  <div id="stormFx"></div><div id="hurtFx"></div><div id="scope"></div>
-  <div id="dmgLayer"></div>
-  <div id="cross"></div><div id="hitmark"></div>
-  <div id="prompt" class="hidden"></div><div id="progress" class="hidden"><i></i></div>
-  <div id="toast"></div><div id="banner"></div>
-  <div id="vitals"><div id="mats"><span class="chip">SCRAP <b id="matNum">0</b></span><span class="chip" id="ammoChip">AMMO <b id="ammoAll">0</b></span></div><div class="bar" id="shieldBar"><i></i><span id="shieldNum">0</span></div><div class="bar" id="hpBar"><i></i><span id="hpNum">100</span></div></div>
-  <div id="carHud" class="hidden"><div id="mph">0 <small>MPH</small></div><div class="bar" id="carHp"><i></i><span>VEHICLE</span></div><div id="radioLine"></div></div>
-  <div id="hotbarWrap"><div id="ammoLine"></div><div id="buildBar" class="hidden"><div data-p="wall"><kbd>Z</kbd> Wall</div><div data-p="floor"><kbd>X</kbd> Floor</div><div data-p="ramp"><kbd>C</kbd> Ramp</div></div><div id="hotbar"></div></div>
-  <div id="bigMapWrap" class="hidden"><canvas id="bigMap" width="760" height="760"></canvas><p>White ring: next safe zone · Purple: the storm · Press <kbd>M</kbd> to close</p></div>
-</div>
-
+#status,#navHud,#prompt,#toast{background:#110c20ed;border:1px solid var(--line);border-radius:6px;padding:8px 11px}
+#status{position:absolute;top:max(9px,env(safe-area-inset-top));left:max(9px,env(safe-area-inset-left));width:min(340px,calc(100% - 136px))}
+#objective{display:block;font-weight:850}
+#radioText{color:var(--muted);font-size:.77rem;margin:4px 0}
+#numbers{font-size:.74rem;color:var(--cyan);font-weight:760}
+#navHud{position:absolute;top:max(9px,env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));padding:5px}
+#map{display:block;width:clamp(86px,14vw,146px);aspect-ratio:1}
+#pauseBtn{position:absolute;right:0;top:calc(100% + 5px);pointer-events:auto}
+#prompt,#toast{position:absolute;left:50%;transform:translateX(-50%);text-align:center;width:max-content;max-width:min(84%,570px)}
+#prompt{bottom:max(24px,env(safe-area-inset-bottom));pointer-events:auto;min-height:44px}
+#toast{top:36%;color:var(--gold)}
+#stormTint{position:absolute;inset:0;box-shadow:inset 0 0 120px 25px #9c3ce8aa;opacity:0;transition:opacity .25s}
+#battle{position:fixed;z-index:3;inset:auto 0 0;background:#110c20f5;border-top:3px solid var(--pink);box-shadow:0 -12px 48px #110c20bb;padding:8px max(12px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));max-height:62dvh;overflow:auto;overscroll-behavior:contain}
+.battle-inner{max-width:1100px;margin:auto}
+.battle-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.battle-head h2{font-size:clamp(1rem,3vw,1.6rem);text-transform:uppercase;font-style:italic}
+#round{color:var(--cyan);font-size:.76rem;font-weight:800}
+#targets,#positions,#commands{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+#targets button{flex:1 1 130px}
+#targets button small,#commands button small{font-size:.69rem}
+#positions button{flex:1 1 92px;border-top:2px solid var(--cyan);text-align:center}
+#positions button[aria-current=true]{border-color:var(--gold);opacity:1;color:var(--gold)}
+#commands button{flex:1 1 118px}
+#battleLog{color:var(--gold);font-size:.77rem;min-height:1.4em;margin-top:6px}
+#touch{position:fixed;inset:0;z-index:2;pointer-events:none}
+#stick{position:absolute;left:max(13px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:108px;height:108px;border:1px solid #cdb4ffae;background:#110c20a8;border-radius:50%;touch-action:none;pointer-events:auto}
+#stickKnob{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border:1px solid var(--cyan);border-radius:50%;background:#271747e5;pointer-events:none}
+#touchActions{position:absolute;display:grid;gap:6px;right:max(13px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));pointer-events:auto}
+#touchActions button{text-align:center;background:#271747ed;min-width:68px;touch-action:none}
+#touchActions button:active{background:#552754}
+.touch #prompt{bottom:125px}
+@media(max-width:620px){#menu{background:linear-gradient(90deg,#110c20f0,#110c2087),url(__COVER__) center / cover}#battle{max-height:61dvh}#commands button{flex-basis:27%;padding:5px 6px}#targets button{flex-basis:28%;padding:5px 6px}#positions button{flex-basis:18%}#status,#navHud{padding:5px 7px}}
+@media(max-height:470px){#battle{max-height:66dvh}#crew{margin:8px 0}#menu h1{font-size:2.5rem}#status{max-width:310px}#map{width:72px}#stick{width:88px;height:88px}.touch #prompt{bottom:10px;max-width:58%}}
+@media(max-height:470px) and (min-width:621px){
+  .battle-inner{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+  .battle-head,#commands,#battleLog{grid-column:1/-1}
+  #targets,#positions,#commands,#battleLog{margin:0}
+  #battle button{font-size:.76rem;padding:4px 7px}
+  #targets button{flex-basis:28%}#positions button{flex-basis:21%}#commands button{flex-basis:15%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Vice game view"></canvas>
 <section id="menu" class="screen">
-  <div class="cover" style="background-image:url(__COVER__)"></div><div class="tint"></div><img class="poster" src="__COVER__" alt="CUBE: The Four Fractured Realities poster">
-  <div class="col">
-    <div class="heading">OPEN-WORLD BATTLE ROYALE</div>
-    <h1>Cube<em>The Four Fractured Realities</em></h1>
-    <p class="tag">Four minds. Four realities. One catastrophic group project. Twenty drop over the neon city of Vice: loot chests, build cover, steal cars and outrun the reality storm. Last one standing holds the Cube.</p>
-    <div class="label">CHOOSE YOUR CREW MEMBER</div>
-    <div id="crew"></div>
-    <div class="label">OPPONENTS</div>
-    <div id="diff"><button data-d="0">Chill</button><button data-d="1">Street</button><button data-d="2">Sweaty</button></div>
-    <div class="go"><button id="playBtn" class="primary">▶ Drop in</button><span id="statLine"></span></div>
-    <div class="label">CONTROLS</div>
-    <div class="controls">
-      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Move · <kbd>Shift</kbd> sprint · <kbd>Space</kbd> jump / skydive / glide</span>
-      <span>Mouse</span><span>Look · <b>Left click</b> shoot or use · <b>Right click</b> aim down sights</span>
-      <span><kbd>1</kbd>–<kbd>6</kbd></span><span>Pickaxe and 5 item slots (mouse wheel cycles) · <kbd>R</kbd> reload</span>
-      <span><kbd>Q</kbd> <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd></span><span>Build mode · wall, floor, ramp (10 scrap each; harvest buildings with the pickaxe)</span>
-      <span><kbd>E</kbd> <kbd>F</kbd></span><span>Open chests, pick up, shop · Enter or exit vehicles</span>
-      <span><kbd>M</kbd> <kbd>Esc</kbd></span><span>Map · Pause</span>
-    </div>
-    <div id="menuNote"></div>
+  <div class="panel">
+    <div class="label">Turn-based battle royale</div>
+    <h1>CUBE<span>The Four Fractured Realities</span></h1>
+    <p class="intro">Steal a taxi, survive the storm, and reach the Reality Engine. Four friends enter Vice. Only one can carry their memories home.</p>
+    <div id="crew" aria-label="Choose your lead"></div>
+    <button id="playBtn" class="primary">Enter the desert</button>
+    <button id="touchToggle" aria-pressed="false">Touch controls</button>
+    <p id="controlsHelp"></p><p id="menuNote" role="status"></p>
   </div>
 </section>
-
-<section id="pause" class="modal hidden"><div class="card">
-  <div class="heading">CUBE: THE FOUR FRACTURED REALITIES</div><h2>Paused</h2>
-  <div class="row"><label for="sens">Mouse sensitivity</label><input id="sens" type="range" min="20" max="250" value="100"></div>
-  <div class="row"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="50"></div>
-  <div class="row"><label for="radioToggle">Car radio (Void FM)</label><input id="radioToggle" type="checkbox" checked></div>
-  <div class="controls"><span><kbd>Q</kbd></span><span>Toggle build mode · <kbd>Z</kbd> wall <kbd>X</kbd> floor <kbd>C</kbd> ramp</span><span><kbd>F</kbd></span><span>Enter / exit vehicle · <kbd>Space</kbd> handbrake · <kbd>R</kbd> radio</span><span><kbd>E</kbd></span><span>Open chest · pick up · shop at The Palms Hotel · Pay &amp; Spray at Neigh Auto</span></div>
-  <div class="btns"><button id="resumeBtn" class="primary">Resume</button><button id="quitBtn">Quit to menu</button></div>
-</div></section>
-
-<section id="results" class="modal hidden"><div class="card">
-  <div class="heading" id="resHead">MATCH OVER</div><div id="resTitle"></div><p id="resSub"></p>
-  <div class="statsGrid"><div><b id="rKills">0</b><small>ELIMS</small></div><div><b id="rDmg">0</b><small>DAMAGE</small></div><div><b id="rCash">$0</b><small>CASH</small></div><div><b id="rTime">0:00</b><small>SURVIVED</small></div></div>
-  <div class="btns"><button id="againBtn" class="primary">Play again</button><button id="menuBtn">Main menu</button></div>
-</div></section>
-
-<section id="shop" class="modal hidden"><div class="card">
-  <div class="heading">THE PALMS HOTEL</div><h2>Vice Vending</h2><p style="margin:0 0 12px;color:#cdbbe9">Fictional in-game cash only. Wallet: <b id="shopCash" style="color:#8dffb0">$0</b></p>
-  <div id="shopList"></div>
-  <div class="btns"><button id="shopClose" class="primary">Done</button></div>
-</div></section>
+<section id="story" class="screen hidden" aria-labelledby="storyTitle">
+  <div class="card">
+    <div class="label" id="storyLabel"></div><h2 id="storyTitle"></h2><p id="storyText"></p>
+    <div class="buttons" id="storyButtons"></div>
+  </div>
+</section>
+<div id="hud" class="hidden">
+  <div id="stormTint"></div>
+  <div id="status"><div class="label" id="stageLabel"></div><strong id="objective"></strong><p id="radioText"></p><div id="numbers"></div></div>
+  <div id="navHud"><canvas id="map" width="220" height="220" aria-label="Minimap with storm circle and objective"></canvas><button id="pauseBtn" aria-label="Pause game">Pause</button></div>
+  <div id="toast" class="hidden" role="status"></div>
+  <button id="prompt" class="hidden"></button>
+</div>
+<div id="touch" class="hidden" aria-label="Touch controls">
+  <div id="stick" aria-label="Movement and steering"><div id="stickKnob"></div></div>
+  <div id="touchActions"><button id="vehicleTouch">Steal taxi</button><button id="brakeTouch" class="hidden">Brake</button><button id="sprintTouch">Sprint</button></div>
+</div>
+<section id="battle" class="hidden" aria-labelledby="battleTitle">
+  <div class="battle-inner">
+    <div class="battle-head"><h2 id="battleTitle"></h2><span id="round"></span></div>
+    <div id="targets" aria-label="Targets and enemy intent"></div>
+    <div id="positions" aria-label="Battle positions"></div>
+    <div id="commands" aria-label="Battle actions"></div>
+    <p id="battleLog" role="status"></p>
+  </div>
+</section>
+<section id="pause" class="screen hidden" aria-labelledby="pauseTitle">
+  <div class="card">
+    <div class="label">Void FM</div><h2 id="pauseTitle">Paused</h2>
+    <label class="setting">Volume <input id="volume" type="range" min="0" max="100" value="45"></label>
+    <label class="setting">Car radio <input id="radioToggle" type="checkbox" checked></label>
+    <p id="pauseHelp"></p>
+    <div class="buttons"><button id="resumeBtn" class="primary">Resume</button><button id="quitBtn">Main menu</button></div>
+  </div>
+</section>
+<section id="results" class="screen hidden" aria-labelledby="resultTitle">
+  <div class="card">
+    <div class="label" id="resultLabel"></div><h2 id="resultTitle"></h2><p id="resultText"></p><p id="resultStats"></p>
+    <div class="buttons"><button id="againBtn" class="primary">Play again</button><button id="menuBtn">Choose a lead</button></div>
+  </div>
+</section>
