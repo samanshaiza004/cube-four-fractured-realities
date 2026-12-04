@@ -13,7 +13,7 @@ const fmtTime = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) 
 // ---------------------------------------------------------------- city layout
 const ROAD_UNITS = [-32, -16, 0, 16, 32], ROADS = ROAD_UNITS.map(r => r * 3);
 const MAP = { minX: -49, maxX: 57, minZ: -25, maxZ: 52 };
-const BUILDING_NAMES = ['CUBE TOWER', 'BAKA MART', 'VOID FM', 'HOTEL NEIGH', 'PIXEL LAB', 'KAWAII CAFE', 'GREENHOUSE', 'NEON BANK'];
+const BUILDING_NAMES = ['RAIL DISTRICT', 'THE STAR', 'STONEBRIAR', 'PRESTON ROAD', 'FRISCO COMMONS', 'TOYOTA STADIUM', 'CUBE LAB', 'RAIL YARD'];
 const cityBuildings = [];
 for (let ix = 0; ix < 4; ix++) for (let iz = 0; iz < 4; iz++) {
   const n = ix * 4 + iz;
@@ -49,7 +49,11 @@ for (const b of cityBuildings) {
   const bx = b.x * 3, bz = b.z * 3, xExt = b.w * 3, zExt = b.d * 3, h = Math.max(7.6, b.h * 3), open = b.n === 10 || b.n === 2;
   if (open) addSolid(bx - xExt / 2, bx + xExt / 2, bz - zExt / 2, bz + zExt / 2, 4.6, h + .5);
 }
-for (const [x, z] of [[-24, 24], [24, -24]]) { addSolid(x - 3.85, x + 3.85, z - 3.85, z + 3.85, 0, .74); addSolid(x - 1.1, x + 1.1, z - 1.1, z + 1.1, .74, 3.6); }
+// Keep the tower plaza open; only its four structural legs block movement.
+for (const x of [-16.35, -7.65]) for (const z of [19.65, 28.35]) addSolid(x - .25, x + .25, z - .25, z + .25, 0, 18.6);
+// The second green keeps its low fountain basin as a solid landmark.
+addSolid(20.15, 27.85, -27.85, -20.15, 0, .74);
+addSolid(22.9, 25.1, -25.1, -22.9, .74, 3.6);
 const STEP = .8;
 
 function groundAt(x, z, footY, r = .3) {
@@ -92,6 +96,56 @@ const glowMat = new Map();
 const gmat = color => { if (!glowMat.has(color)) glowMat.set(color, new T.MeshBasicMaterial({ color, toneMapped: false })); return glowMat.get(color); };
 const BOX = new T.BoxGeometry(1, 1, 1);
 function part(geo, color, x, y, z, sx, sy, sz, glow = false) { const m = new T.Mesh(geo, glow ? gmat(color) : mat(color)); m.position.set(x, y, z); m.scale.set(sx, sy, sz); return m; }
+
+function makeFriscoTower() {
+  const tower = new T.Group();
+  tower.position.set(-12, 0, 24);
+  const enamel = new T.MeshStandardMaterial({ color: '#e7e4d9', roughness: .58, metalness: .16 });
+  const trim = new T.MeshStandardMaterial({ color: '#bac0b6', roughness: .55, metalness: .28 });
+  const red = new T.MeshStandardMaterial({ color: '#bf3f43', roughness: .48, metalness: .08 });
+  const makeRod = (from, to, radius, material) => {
+    const direction = to.clone().sub(from);
+    const rod = new T.Mesh(new T.CylinderGeometry(radius * .82, radius, direction.length(), 8), material);
+    rod.position.copy(from).add(to).multiplyScalar(.5);
+    rod.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), direction.normalize());
+    tower.add(rod);
+  };
+  for (const x of [-4.35, 4.35]) for (const z of [-4.35, 4.35]) {
+    makeRod(new T.Vector3(x, .4, z), new T.Vector3(x * .78, 18.6, z * .78), .24, enamel);
+    const footing = new T.Mesh(new T.BoxGeometry(1.05, .4, 1.05), trim);
+    footing.position.set(x, .2, z); tower.add(footing);
+  }
+  for (const y of [4.8, 9.5, 14.2, 18.6]) {
+    const radius = 4.35 - (y / 18.6) * .95;
+    const brace = new T.Mesh(new T.TorusGeometry(radius, .075, 6, 32), trim);
+    brace.rotation.x = Math.PI / 2; brace.position.y = y; tower.add(brace);
+  }
+  for (const z of [-4.1, 4.1]) {
+    makeRod(new T.Vector3(-4.1, 1, z), new T.Vector3(3.55, 9.4, z * .78), .095, trim);
+    makeRod(new T.Vector3(4.1, 1, z), new T.Vector3(-3.55, 9.4, z * .78), .095, trim);
+    makeRod(new T.Vector3(-3.8, 9.5, z * .78), new T.Vector3(3.2, 18, z * .6), .085, trim);
+    makeRod(new T.Vector3(3.8, 9.5, z * .78), new T.Vector3(-3.2, 18, z * .6), .085, trim);
+  }
+  const tank = new T.Mesh(new T.SphereGeometry(5.2, 24, 16), enamel);
+  tank.scale.y = .68; tank.position.y = 22.4; tower.add(tank);
+  const crown = new T.Mesh(new T.CylinderGeometry(3.7, 4.6, .8, 24), trim);
+  crown.position.y = 25.4; tower.add(crown);
+  const cap = new T.Mesh(new T.ConeGeometry(3.7, 1.05, 24), enamel);
+  cap.position.y = 26.28; tower.add(cap);
+  const topRail = new T.Mesh(new T.CylinderGeometry(.16, .16, 1.8, 10), trim);
+  topRail.position.y = 27.5; tower.add(topRail);
+  const plaque = document.createElement('canvas'); plaque.width = 768; plaque.height = 224;
+  const ctx = plaque.getContext('2d');
+  ctx.beginPath(); ctx.moveTo(58, 16); ctx.lineTo(710, 16); ctx.lineTo(664, 154); ctx.lineTo(384, 210); ctx.lineTo(104, 154); ctx.closePath();
+  ctx.fillStyle = '#b7373d'; ctx.fill(); ctx.lineWidth = 12; ctx.strokeStyle = '#f8f1e3'; ctx.stroke();
+  ctx.fillStyle = '#fff8ee'; ctx.font = '900 102px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('FRISCO', 384, 104);
+  const signTexture = new T.CanvasTexture(plaque); signTexture.colorSpace = T.SRGBColorSpace;
+  const sign = new T.Mesh(new T.PlaneGeometry(7.2, 2.1), new T.MeshBasicMaterial({ map: signTexture, transparent: true, side: T.DoubleSide }));
+  sign.position.set(0, 22.5, 4.66); tower.add(sign);
+  return tower;
+}
+scene.add(makeFriscoTower());
 
 const Sfx = (() => {
   let ac = null, master = null, noiseBuf = null, vol = .5, stormGain = null, engineOsc = null, engineGain = null, radioTimer = null, radioOn = false, step = 0;
@@ -160,6 +214,40 @@ const LEADS = [
     help: 'Hit for 20 and cancel the target’s next action.', desert: 'An engraved purple cube hums under an endless silver ladder. The black horse waits among the white flowers. Nathan thinks he can hear three voices in the hum.',
     radio: 'I saw plenty of endings. I was hoping you would pick this one.', memory: 'Nathan hearing three voices in the purple light and waiting for all of them.' }
 ];
+const PARTY_POOL = [
+  { name: 'Yukari Takeba', source: 'Persona 3', move: 'Fateful Wind', role: 'Medic', type: 'Pulse', power: 5, color: '#ff9bb4' },
+  { name: 'Chie Satonaka', source: 'Persona 4', move: 'Galactic Punt', role: 'Striker', type: 'Impact', power: 11, color: '#9bdf83' },
+  { name: 'Yosuke Hanamura', source: 'Persona 4', move: 'Tentarafoo', role: 'Trickster', type: 'Mirror', power: 8, color: '#ff9f49' },
+  { name: 'Ryuji Sakamoto', source: 'Persona 5', move: 'Skull Cracker', role: 'Striker', type: 'Impact', power: 12, color: '#f3c74f' },
+  { name: 'Makoto Niijima', source: 'Persona 5', move: 'Frei', role: 'Striker', type: 'Pulse', power: 10, color: '#d7d8e9' },
+  { name: 'Morgana', source: 'Persona 5', move: 'Lucky Punch', role: 'Medic', type: 'Void', power: 6, color: '#e8e7fa' },
+  { name: 'Ichiban Kasuga', source: 'Like a Dragon', move: 'Peerless Resolve', role: 'Striker', type: 'Impact', power: 12, color: '#e95555' },
+  { name: 'Saeko Mukoda', source: 'Like a Dragon', move: 'Rose Stinger', role: 'Medic', type: 'Mirror', power: 6, color: '#f38bb1' },
+  { name: 'Namba', source: 'Like a Dragon', move: 'Pigeon Storm', role: 'Trickster', type: 'Void', power: 9, color: '#bca2e9' },
+  { name: 'The Guardian', source: 'Destiny 2', move: 'Glimmer Shot', role: 'Striker', type: 'Gun', power: 11, color: '#f5dc75' },
+  { name: 'Ikora Rey', source: 'Destiny 2', move: 'Nova Burst', role: 'Striker', type: 'Pulse', power: 12, color: '#9da8df' },
+  { name: 'Ghost', source: 'Destiny 2', move: 'Lightwell', role: 'Medic', type: 'Void', power: 5, color: '#cffaff' },
+  { name: 'Sans', source: 'Undertale', move: 'Gaster Blaster', role: 'Trickster', type: 'Void', power: 10, color: '#e8e7fa' },
+  { name: 'Undyne', source: 'Undertale', move: 'Spear Barrage', role: 'Striker', type: 'Impact', power: 12, color: '#5a9bf5' },
+  { name: 'Toriel', source: 'Undertale', move: 'Warm Hug', role: 'Medic', type: 'Mirror', power: 5, color: '#c89cff' }
+];
+const LOOT_POOL = [
+  { name: 'Phantom Thief Mask', detail: 'Gun attacks deal +5 damage', attack: 5 },
+  { name: 'Tartarus Plate', detail: 'Reduce each hit by 4', defense: 4 },
+  { name: 'Ghost Shell', detail: 'Party attacks deal +3 damage', support: 3 },
+  { name: 'Dragonfish Charm', detail: 'Start each tournament with +20 HP', maxHp: 20 },
+  { name: 'Spare Ammo Case', detail: 'Gain 8 reserve rounds', reserve: 8 },
+  { name: 'First Aid Bento', detail: 'Gain one first aid kit', medkits: 1 },
+  { name: 'Determination Heart', detail: 'Cube powers deal +5 damage', power: 5 },
+  { name: 'Ghost’s Ward', detail: 'Reduce each hit by 2 and party attacks +1', defense: 2, support: 1 }
+];
+const MAX_TOURNAMENTS = 3, TOURNAMENT_TURNS = 5, MAX_LIVES = 5, MAX_PARTY = 3;
+function shuffled(items) { return [...items].sort(() => Math.random() - .5); }
+function drawParty(count, exclude = []) {
+  return shuffled(PARTY_POOL.filter(member => !exclude.includes(member.name))).slice(0, count)
+    .map(member => ({ ...member, level: 1 }));
+}
+function tournamentLootOffers() { return shuffled(LOOT_POOL).slice(0, 3); }
 const ENGINE = { x: 48, z: 0 };
 const CHECKPOINT = { x: 0, z: 3 };
 const MEETING = { x: 20, z: -3 };
@@ -169,7 +257,7 @@ const keys = new Set();
 const stick = { x: 0, y: 0, id: null };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let useTouch = touchDevice, lookPointer = null, brake = false, sprint = false;
-let mode = 'menu', paused = false, selectedLead = 0, player, run, battle, taxi, patrol, friend;
+let mode = 'menu', paused = false, selectedLead = 0, player, run, battle, taxi, patrol, friend, prepDraft;
 let actors = [], vehicles = [], props = [], effectsInScene = [];
 let camYaw = 0, camPitch = -.2, needsCamera = true, toastTime = 0, hudTime = 0, clock = 0;
 let volume = .45, radio = true;
@@ -272,8 +360,9 @@ function startRun() {
   for (const model of props) scene.remove(model);
   for (const effect of effectsInScene) removeEffect(effect);
   props = []; actors = []; vehicles = []; effectsInScene = [];
+  selectedLead = Math.floor(Math.random() * LEADS.length);
   player = actor(LEADS[selectedLead].name, 'player', selectedLead, SPAWN, 130);
-  Object.assign(player, { ammo: 5, reserve: 12, medkits: 1, focus: 5, pulseCount: 0, car: null });
+  Object.assign(player, { hp: 100, maxHp: 100, ammo: 5, reserve: 12, medkits: 1, focus: 5, pulseCount: 0, car: null });
   taxi = car('Yellow taxi', TAXI_START, 0, '#ffd14c', 'sedan');
   taxi.model.add(taxiSign());
   patrol = car('Vice Patrol', { x: -3.9, z: -19 }, Math.PI, '#e8e7fc', 'police');
@@ -298,18 +387,24 @@ function startRun() {
   worldProp(part(BOX, '#66516e', 0, 0, 0, 2.5, 1.12, 1.1), 7, 3).position.y = .56;
   worldProp(part(BOX, '#66516e', 0, 0, 0, 1.1, 1.12, 2.5), 52.5, 2).position.y = .56;
   run = { stage: 'taxi', time: 0, radius: 110, wanted: 0, elims: 0, ally: null, assist: 0,
-    nextSkirmish: 72, cooldown: 0, radio: 'Brendan: Yellow cab. Follow that road north to the crossing.', vendorUsed: false };
+    nextSkirmish: 72, cooldown: 0, radio: 'Brendan: Yellow cab. Follow that road north to the crossing.', vendorUsed: false,
+    tournament: 0, lives: MAX_LIVES, party: drawParty(2), gear: { attack: 0, defense: 0, support: 0, power: 0, maxHp: 0, items: [] },
+    standings: LEADS.map(() => ({ wins: 0, health: 0 })) };
   battle = null; paused = false; camYaw = 0; camPitch = -.2; needsCamera = true;
   toastTime = 0;
   Sfx.init(); Sfx.setVolume(volume);
-  explore();
+  storyScreen('Lead draw · Tournament circuit', player.name + ' is in the hot seat',
+    player.name + ' draws the lead at random. Your squad starts with ' + run.party.map(member => member.name).join(' and ') +
+    '. Gear up between three Vice tournaments. Stay alive, keep the most health, and take Henry the Goblin’s goblet.',
+    [['Drop into Vice', explore]]);
 }
 
 const OBJECTIVES = {
   taxi: ['Act II · Vice', 'Steal the yellow taxi'],
   drive: ['Act II · Vice', 'Drive north to the intersection'],
   meet: ['Act III · A familiar voice', 'Find your friend at the crosswalk'],
-  engine: ['Act IV · Convergence', 'Reach the Reality Engine']
+  engine: ['Act IV · Convergence', 'Reach the Reality Engine'],
+  tournament: ['Henry the Goblin’s circuit', 'Win the remaining-health match']
 };
 function objectivePoint() {
   if (run.stage === 'taxi') return taxi;
@@ -327,8 +422,10 @@ function explore() {
 function updateVisibility() {
   const playable = mode === 'explore' || mode === 'battle';
   document.body.classList.toggle('touch', useTouch);
+  document.body.classList.toggle('combat', mode === 'battle' && !paused);
   setVisible('menu', mode === 'menu');
   setVisible('story', mode === 'story');
+  setVisible('prep', mode === 'prep');
   setVisible('hud', playable && !paused);
   setVisible('battle', mode === 'battle' && !paused);
   setVisible('pause', paused);
@@ -495,9 +592,88 @@ function unlockEngine(text) {
 }
 function convergence() {
   stopCar();
-  storyScreen('Act IV · The final circle', 'The Reality Engine', 'The four cubes lock into place. Beyond the glass, each of you sees the others disappear. Nathan understands first. The storm is what happens when all four of you try to keep each other. The Engine can send one person home carrying everyone’s memories.', [
-    ['Face the others', finalBattle]
-  ]);
+  run.tournament = 1;
+  prepareTournament();
+}
+function prepareTournament() {
+  if (!run || run.lives <= 0) { finish(false, 'The tournament desk'); return; }
+  mode = 'prep'; paused = false;
+  clearInput(); unlock(); syncAudio();
+  prepDraft = {
+    loot: tournamentLootOffers(), lootChoice: null,
+    partyOffers: run.party.length < MAX_PARTY
+      ? drawParty(3, run.party.map(member => member.name)).map(member => ({ kind: 'recruit', member }))
+      : run.party.map(member => ({ kind: 'upgrade', member }))
+  };
+  $('prepLabel').textContent = 'Henry the Goblin’s Vice Circuit · ' + run.tournament + ' of ' + MAX_TOURNAMENTS;
+  $('prepTitle').textContent = 'Prepare for Tournament ' + run.tournament;
+  const lastResult = run.lastTournamentSummary ? run.lastTournamentSummary + ' ' : '';
+  $('prepIntro').textContent = lastResult + (run.tournament === 1
+    ? 'Henry the Goblin challenges Vice to a three-tournament circuit for his goblet. Pick one loot drop and recruit a companion. Each five-turn match goes to the squad with the most health.'
+    : 'Pick one loot drop and recruit or train one companion. Your five-life pool carries across the circuit; a knockout costs one life and ends your match.');
+  renderPrep();
+  updateVisibility();
+  $('prepStart').focus();
+}
+function renderPrep() {
+  if (!prepDraft) return;
+  const partyNames = run.party.map(member => member.name + ' Lv.' + member.level + ' · ' + member.move);
+  $('prepStatus').textContent = 'Lead: ' + player.name + ' · Party (' + run.party.length + '/' + MAX_PARTY + '): ' + partyNames.join(' / ') +
+    ' · Gear: ' + (run.gear.items.length ? run.gear.items.join(', ') : 'street kit') + ' · Lives: ' + run.lives + '/' + MAX_LIVES;
+  const lootButtons = prepDraft.loot.map((item, i) => {
+    const button = battleButton(item.name, item.detail, () => { prepDraft.lootChoice = i; renderPrep(); });
+    button.setAttribute('aria-pressed', prepDraft.lootChoice === i);
+    return button;
+  });
+  $('lootOptions').replaceChildren(...lootButtons);
+  const partyButtons = prepDraft.partyOffers.map((choice, i) => {
+    const member = choice.member;
+    const name = choice.kind === 'recruit' ? 'Recruit ' + member.name : 'Train ' + member.name + ' to Lv.' + (member.level + 1);
+    const detail = member.source + ' · ' + member.move + ' · ' + member.role +
+      (choice.kind === 'upgrade' ? ' · +3 party damage' : ' · joins your squad');
+    const button = battleButton(name, detail, () => { prepDraft.partyChoice = i; renderPrep(); });
+    button.setAttribute('aria-pressed', prepDraft.partyChoice === i);
+    return button;
+  });
+  $('partyOptions').replaceChildren(...partyButtons);
+  $('prepStart').disabled = prepDraft.lootChoice == null || prepDraft.partyChoice == null;
+  $('prepStart').textContent = 'Enter Tournament ' + run.tournament;
+}
+function commitPrep() {
+  if (!prepDraft || prepDraft.lootChoice == null || prepDraft.partyChoice == null) return;
+  const loot = prepDraft.loot[prepDraft.lootChoice];
+  for (const stat of ['attack', 'defense', 'support', 'power', 'maxHp']) run.gear[stat] += loot[stat] || 0;
+  if (loot.reserve) player.reserve += loot.reserve;
+  if (loot.medkits) player.medkits += loot.medkits;
+  run.gear.items.push(loot.name);
+  const choice = prepDraft.partyOffers[prepDraft.partyChoice];
+  if (choice.kind === 'recruit') run.party.push({ ...choice.member, level: 1 });
+  else choice.member.level++;
+  prepDraft = null;
+  startTournament();
+}
+function startTournament() {
+  player.maxHp = 100 + run.gear.maxHp;
+  player.hp = player.maxHp;
+  player.focus = 5; player.ammo = 5; player.reserve = Math.max(player.reserve, 6);
+  const spots = [{ x: 44, z: -5 }, { x: 54, z: -.1 }, { x: 47, z: 6 }];
+  const weaknesses = ['Mirror', 'Pulse', 'Void', 'Impact'];
+  for (const a of actors) if (a !== player) a.model.visible = false;
+  const opponents = LEADS.flatMap((lead, i) => i === player.outfit ? [] : [{ lead, i }]).map(({ lead, i }, slot) => {
+    const rival = actor(lead.name, 'lead', i, spots[slot], 100, lead.type, weaknesses[i]);
+    rival.party = drawParty(MAX_PARTY);
+    rival.gear = { attack: 2 + run.tournament, defense: run.tournament - 1, support: 2 + run.tournament };
+    return rival;
+  });
+  run.contestants = [player, ...opponents];
+  const lanes = [
+    lane('West stairs', 42, 0), lane('Cube dais', 47, -2.7),
+    lane('Cover wall', 52.5, 3.45, true), lane('North stairs', 47, 3.5)
+  ];
+  run.stage = 'tournament';
+  run.radio = 'Brendan: The rules are simple. Three squads, five turns, most health takes the round.';
+  beginBattle('Henry’s Goblet · Tournament ' + run.tournament, opponents, lanes,
+    () => completeTournament(player, false), 'Three rival squads are in. Party moves resolve automatically each turn.', true, true);
 }
 
 // Encounters share a round clock. Exploring advances it continuously, while choosing
@@ -561,6 +737,50 @@ function finalBattle() {
     lane('Glass barrier', 52.5, 3.45, true), lane('North approach', 47, -3.1)
   ], () => finish(true), 'Only one can leave. Your friends will also fight each other.', true);
 }
+function completeTournament(winner, knockedOut = false, by = '') {
+  if (!run) return;
+  const contestants = run.contestants || [player, ...liveTargets()];
+  winner ||= contestants.filter(contestant => contestant.hp > 0).sort((a, b) => b.hp - a.hp)[0];
+  if (knockedOut) run.lives = Math.max(0, run.lives - 1);
+  for (const contestant of contestants) {
+    const standing = run.standings[contestant.outfit];
+    standing.health += Math.max(0, contestant.hp);
+  }
+  if (winner) run.standings[winner.outfit].wins++;
+  run.lastTournamentSummary = knockedOut
+    ? 'You were knocked out by ' + by + ' and lost one life. ' + (winner ? winner.name + ' had the most health and won.' : 'No squad remained standing.')
+    : (winner === player ? 'You won Tournament ' + run.tournament + ' with ' + Math.ceil(player.hp) + ' HP.'
+      : (winner ? winner.name + ' had the most health and won Tournament ' + run.tournament + '.' : 'Tournament ' + run.tournament + ' ended in a draw.'));
+  battle = null;
+  if (run.lives <= 0 || run.tournament >= MAX_TOURNAMENTS) { finishTournamentCircuit(); return; }
+  run.tournament++;
+  prepareTournament();
+}
+function tournamentKnockout(by) {
+  if (!battle?.tournament) { finish(false, by); return; }
+  const winner = (run.contestants || []).filter(contestant => contestant !== player && contestant.hp > 0)
+    .sort((a, b) => b.hp - a.hp)[0];
+  completeTournament(winner || null, true, by);
+}
+function finishTournamentCircuit() {
+  const leaderboard = run.standings.map((score, index) => ({ ...score, index, lead: LEADS[index] }))
+    .sort((a, b) => b.wins - a.wins || b.health - a.health);
+  const champion = leaderboard[0];
+  const won = champion?.index === player.outfit && run.lives > 0;
+  mode = 'results'; battle = null; paused = false;
+  clearInput(); unlock(); syncAudio(); updateVisibility();
+  $('resultLabel').textContent = won ? 'Circuit champion · 3 tournaments' : run.lives <= 0 ? 'Eliminated · Out of lives' : 'Circuit complete';
+  $('resultTitle').textContent = won ? player.name + ' wins Henry the Goblet' : (champion?.lead.name || 'No one') + ' takes Henry the Goblet';
+  $('resultText').textContent = won
+    ? 'Henry the Goblin hands over the goblet. Your squad kept its nerve through all three Vice tournaments.'
+    : run.lives <= 0
+      ? 'Your five lives are gone. The tournament continues without you, and ' + (champion?.lead.name || 'the remaining squads') + ' claims Henry the Goblet.'
+      : (champion?.lead.name || 'The squads') + ' won the most tournaments, with remaining health as the tiebreaker. Your run ends with ' + run.lives + ' lives.';
+  $('resultStats').textContent = leaderboard.map(entry => entry.lead.name + ' ' + entry.wins + 'W').join(' · ') +
+    ' · ' + run.lives + '/' + MAX_LIVES + ' lives left · Party: ' + run.party.map(member => member.name + ' Lv.' + member.level).join(', ');
+  $('againBtn').textContent = 'Play again';
+  $('againBtn').focus();
+}
 function recover(hp, focus) {
   player.hp = Math.min(player.maxHp, player.hp + hp);
   player.focus = Math.min(5, player.focus + focus);
@@ -569,12 +789,13 @@ function recover(hp, focus) {
 function moveTo(a, p) {
   a.x = p.x; a.z = p.z; a.speed = 0;
 }
-function beginBattle(title, enemies, positions, onWin, opening, final = false) {
+function beginBattle(title, enemies, positions, onWin, opening, final = false, tournament = false) {
   mode = 'battle';
   clearInput(); unlock(); syncAudio();
   setVisible('toast', false);
-  battle = { title, enemies, positions, onWin, final, log: opening, round: 1, moved: false, bonusUsed: false,
-    guarding: false, decoy: false, place: 0, actions: 1, target: enemies[0], resolving: false };
+  battle = { title, enemies, positions, onWin, final, tournament, log: opening, round: 1, moved: false, bonusUsed: false,
+    guarding: false, decoy: false, place: 0, actions: 1, target: enemies[0], resolving: false,
+    cameraState: 'command', cameraTimer: 0 };
   moveTo(player, positions[0]);
   for (const a of enemies) a.model.visible = true;
   pickIntents();
@@ -588,7 +809,8 @@ function pickIntents() {
     const targets = living.filter(other => other !== a);
     const duel = battle.final && targets.length && (battle.round + i) % 3 < 2;
     a.target = duel ? targets[(battle.round + i) % targets.length] : player;
-    a.intentDamage = (a.kind === 'lead' ? 13 : a.kind === 'police' ? 10 : 11) + (battle.round + i) % 3 * 2;
+    const squadBonus = a.kind === 'lead' ? Math.floor((a.gear?.support || 0) / 2) + Math.floor((a.party?.length || 0) / 2) : 0;
+    a.intentDamage = (a.kind === 'lead' ? 13 : a.kind === 'police' ? 10 : 11) + (battle.round + i) % 3 * 2 + squadBonus;
   });
 }
 function isNear(a) { return gap(player, a) <= 4.4; }
@@ -597,12 +819,39 @@ function moveInBattle(index) {
   moveTo(player, battle.positions[index]);
   battle.place = index;
   battle.moved = true;
+  battle.cameraState = 'position'; battle.cameraTimer = reducedMotion ? 0 : .68;
+  battle.log = 'Moved to ' + battle.positions[index].name + (battle.positions[index].cover ? ' · cover active against gunfire.' : '.');
   renderBattle();
+}
+function projectPoint(x, y, z) {
+  const p = new T.Vector3(x, y, z).project(camera);
+  return { x: (p.x * .5 + .5) * innerWidth, y: (-p.y * .5 + .5) * innerHeight, visible: p.z > -1 && p.z < 1 };
+}
+function showBattleBanner(message) {
+  const banner = $('battleBanner');
+  banner.textContent = message;
+  banner.classList.remove('show');
+  void banner.offsetWidth;
+  banner.classList.add('show');
+  clearTimeout(battle.bannerTimer);
+  battle.bannerTimer = setTimeout(() => banner.classList.remove('show'), reducedMotion ? 500 : 760);
+}
+function showDamage(target, amount, playerHit = false) {
+  const point = projectPoint(target.x, target.y + 2.65, target.z);
+  if (!point.visible) return;
+  const floater = document.createElement('span');
+  floater.className = 'damage-float' + (playerHit ? ' player-hit' : '') + (amount < 0 ? ' healing' : '');
+  floater.textContent = amount < 0 ? '+' + Math.ceil(-amount) : '-' + Math.ceil(amount);
+  floater.style.left = clamp(point.x, 28, innerWidth - 28) + 'px';
+  floater.style.top = clamp(point.y, 28, innerHeight - 28) + 'px';
+  document.body.append(floater);
+  setTimeout(() => floater.remove(), reducedMotion ? 450 : 760);
 }
 function hitTarget(target, amount, type) {
   const exploited = type === target.weakness;
   const damage = Math.min(target.hp, amount + (exploited ? 8 : 0));
   target.hp -= damage;
+  showDamage(target, damage);
   if (exploited) target.known = true;
   if (target.hp <= 0) {
     if (target.kind !== 'police') run.elims++;
@@ -612,6 +861,7 @@ function hitTarget(target, amount, type) {
     battle.actions++;
     battle.bonusUsed = true;
     battle.log = target.name + ' takes ' + damage + '. Weakness hit: one extra action.';
+    showBattleBanner('WEAKNESS! +1 ACTION');
   } else {
     battle.log = target.name + ' takes ' + damage + (target.hp <= 0 ? ' and is out.' : '.');
   }
@@ -619,7 +869,7 @@ function hitTarget(target, amount, type) {
 }
 function shoot(target) {
   player.ammo--;
-  hitTarget(target, 18, 'Gun');
+  hitTarget(target, 18 + run.gear.attack, 'Gun');
   attackFx(player, target, '#ffd181', true);
   Sfx.shot('pistol');
 }
@@ -636,21 +886,21 @@ function usePower(target) {
     moveTo(target, player);
     moveTo(player, point);
     battle.place = -1;
-    hitTarget(target, 23, lead.type);
+    hitTarget(target, 23 + run.gear.power, lead.type);
   } else if (lead.name === 'Saman') {
-    hitTarget(target, 22, lead.type);
+    hitTarget(target, 22 + run.gear.power, lead.type);
     battle.decoy = true;
     battle.log += ' A decoy is ready.';
   } else if (lead.name === 'Kevin') {
     target.known = true;
-    hitTarget(target, 24, lead.type);
+    hitTarget(target, 24 + run.gear.power, lead.type);
     if (++player.pulseCount % 3 === 0) {
       player.hp = Math.max(0, player.hp - 8);
       battle.log += ' Floral overload costs 8 HP.';
     }
   } else {
     target.postponed = true;
-    hitTarget(target, 20, lead.type);
+    hitTarget(target, 20 + run.gear.power, lead.type);
     if (target.hp > 0) battle.log += ' Their next action is canceled.';
   }
   attackFx(player, target, lead.color);
@@ -666,12 +916,37 @@ function useAssist(target) {
   Sfx.hit(true);
 }
 
+function resolvePartyActions(notes) {
+  if (!battle?.tournament || !run.party?.length) return;
+  for (const member of run.party) {
+    const healMove = member.role === 'Medic' && player.hp <= player.maxHp * .72;
+    if (healMove) {
+      const heal = Math.min(player.maxHp - player.hp, 9 + (member.level - 1) * 3 + run.gear.support);
+      if (heal > 0) {
+        player.hp += heal;
+        showDamage(player, -heal);
+        notes.push(member.name + ' used ' + member.move + ' and restored ' + heal + ' HP.');
+      }
+      continue;
+    }
+    const target = liveTargets().sort((a, b) => a.hp - b.hp)[0];
+    if (!target) break;
+    const weakness = target.weakness === member.type ? 4 : 0;
+    const damage = Math.min(target.hp, member.power + (member.level - 1) * 3 + run.gear.support + weakness);
+    target.hp -= damage;
+    showDamage(target, damage);
+    attackFx(player, target, member.color, member.type === 'Gun');
+    notes.push(member.name + ' used ' + member.move + ' for ' + damage + '.');
+    if (target.hp <= 0) { run.elims++; Sfx.elim(); notes.push(target.name + ' is out.'); }
+  }
+}
+
 const COMMANDS = [
-  { name: 'Shoot', help: () => '18 Gun · ' + player.ammo + '/5 rounds', use: shoot, can: () => player.ammo > 0 },
+  { name: 'Shoot', help: () => (18 + run.gear.attack) + ' Gun · ' + player.ammo + '/5 rounds', use: shoot, can: () => player.ammo > 0 },
   { name: 'Strike', help: a => isNear(a) ? '20 Impact' : 'Move closer first', use: strike, can: isNear },
   { name: 'Read', help: () => 'Reveal target weakness', use: a => { a.known = true; battle.log = a.name + ' is weak to ' + a.weakness + '.'; },
     can: a => !a.known },
-  { name: 'Cube power', label: () => LEADS[player.outfit].skill, help: () => LEADS[player.outfit].help + ' · ' + player.focus + ' Focus',
+  { name: 'Cube power', label: () => LEADS[player.outfit].skill, help: () => LEADS[player.outfit].help + ' · +' + run.gear.power + ' gear damage · ' + player.focus + ' Focus',
     use: usePower, can: () => player.focus > 0 },
   { name: 'Reload', help: () => player.reserve + ' spare rounds', use: () => {
     const count = Math.min(5 - player.ammo, player.reserve); player.reserve -= count; player.ammo += count;
@@ -690,9 +965,11 @@ function command(definition) {
   if (!target || target.hp <= 0 || !definition.can(target)) return;
   if (!definition.use) { enemyRound(); return; }
   battle.actions--;
+  battle.cameraState = 'action'; battle.cameraFocusActor = player; battle.cameraTargetActor = target;
+  battle.cameraTimer = reducedMotion ? 0 : .48;
   definition.use(target);
   updateHud();
-  if (player.hp <= 0) { finish(false, 'Floral overload'); return; }
+  if (player.hp <= 0) { tournamentKnockout('Floral overload'); return; }
   if (!liveTargets().length) { winBattle(); return; }
   if (!liveTargets().includes(target)) battle.target = liveTargets()[0];
   if (battle.actions <= 0) enemyRound();
@@ -701,11 +978,16 @@ function command(definition) {
 function enemyRound() {
   const current = battle;
   current.resolving = true;
+  current.cameraState = 'enemy'; current.cameraFocusActor = liveTargets()[0];
+  current.cameraTargetActor = current.cameraFocusActor?.target || player;
+  current.cameraTimer = reducedMotion ? .08 : .62;
+  showBattleBanner('RIVALS’ TURN');
   renderBattle();
   current.resolveIn = reducedMotion ? .08 : .62;
 }
 function resolveRound() {
   const notes = [];
+  resolvePartyActions(notes);
   for (const a of liveTargets()) {
     if (a.hp <= 0) continue;
     if (a.postponed) { a.postponed = false; notes.push(a.name + ' lost their action.'); continue; }
@@ -722,27 +1004,34 @@ function resolveRound() {
       }
       if (shooting && battle.positions[battle.place]?.cover) damage = Math.ceil(damage * .45);
       if (battle.guarding) damage = Math.ceil(damage * .5);
+      if (battle.tournament) damage = Math.max(1, damage - run.gear.defense);
     }
     target.hp = Math.max(0, target.hp - damage);
+    showDamage(target, damage, target === player);
     attackFx(a, target, '#ff70bd', shooting);
     notes.push(a.name + ' hit ' + (target === player ? 'you' : target.name) + ' for ' + damage + '.');
     if (target.hp <= 0) {
-      if (target === player) { finish(false, a.name); return; }
+      if (target === player) { tournamentKnockout(a.name); return; }
       notes.push(target.name + ' is out.');
     }
   }
   const stormDamage = advanceStorm(6);
   if (stormDamage > 0) notes.push('Storm damage: ' + Math.ceil(stormDamage) + '.');
-  if (player.hp <= 0) { finish(false, 'The reality storm'); return; }
+  if (player.hp <= 0) { tournamentKnockout('The reality storm'); return; }
   if (battle.final && battle.round % 3 === 0) {
     const strain = Math.floor(battle.round / 3) * 5;
     for (const a of [player, ...liveTargets()]) a.hp = Math.max(0, a.hp - strain);
     notes.push('The Engine drains ' + strain + ' HP from everyone.');
-    if (player.hp <= 0) { finish(false, 'The Reality Engine'); return; }
+    if (player.hp <= 0) { tournamentKnockout('The Reality Engine'); return; }
   }
   if (!liveTargets().length) { winBattle(); return; }
+  if (battle.tournament && battle.round >= TOURNAMENT_TURNS) {
+    const winner = [player, ...liveTargets()].filter(contestant => contestant.hp > 0).sort((a, b) => b.hp - a.hp)[0];
+    completeTournament(winner || null, false);
+    return;
+  }
   Object.assign(battle, { round: battle.round + 1, moved: false, guarding: false, bonusUsed: false,
-    actions: 1, resolving: false, log: notes.join(' ') || 'Your turn.' });
+    actions: 1, resolving: false, log: notes.join(' ') || 'Your turn.', cameraState: 'enemy', cameraTimer: reducedMotion ? 0 : .34 });
   if (battle.target.hp <= 0) battle.target = liveTargets()[0];
   pickIntents(); renderBattle(); updateHud();
 }
@@ -779,6 +1068,19 @@ function battleButton(name, detail, action) {
   button.onclick = action;
   return button;
 }
+const COMMAND_DIGITS = { Shoot: '1', Strike: '2', Read: '3', 'Cube power': '4', Reload: '5', Guard: '6', 'First aid': '7', 'Call friend': '8', 'End turn': '9' };
+function commandUnavailable(definition, target) {
+  if (definition.can(target)) return '';
+  if (definition.name === 'Shoot') return 'No rounds left. Reload before shooting.';
+  if (definition.name === 'Strike') return 'Out of range. Move closer to strike.';
+  if (definition.name === 'Read') return 'Weakness already known.';
+  if (definition.name === 'Cube power') return 'No Focus left.';
+  if (definition.name === 'Reload') return player.ammo >= 5 ? 'Magazine is full.' : 'No spare rounds left.';
+  if (definition.name === 'Guard') return 'Guard is already active this round.';
+  if (definition.name === 'First aid') return player.medkits ? 'HP is already full.' : 'No first aid kits left.';
+  return 'Unavailable right now.';
+}
+function setCommandHint(message) { $('commandHint').textContent = message || ''; }
 function renderBattle() {
   const active = document.activeElement;
   const focusId = active?.dataset.battleControl || battle.focusId;
@@ -786,35 +1088,123 @@ function renderBattle() {
   const setGroup = (id, buttons) => $(id).replaceChildren(...buttons);
   const waiting = battle.resolving;
   $('battleTitle').textContent = battle.title;
-  $('round').textContent = 'Round ' + battle.round + ' · ' + (waiting ? 'Enemy actions' : battle.actions + ' action' + (battle.actions === 1 ? '' : 's'));
+  $('battleAct').textContent = battle.tournament
+    ? 'HENRY CIRCUIT · ' + run.tournament + '/' + MAX_TOURNAMENTS
+    : battle.final ? 'ACT IV · CONVERGENCE' : 'VICE · ENCOUNTER';
+  $('round').textContent = battle.tournament
+    ? 'TURN ' + battle.round + '/' + TOURNAMENT_TURNS + ' · ' + (waiting ? 'RIVALS ACTING' : battle.actions + ' ACTION' + (battle.actions === 1 ? '' : 'S'))
+    : 'ROUND ' + battle.round + ' · ' + (waiting ? 'RIVALS ACTING' : battle.actions + ' ACTION' + (battle.actions === 1 ? '' : 'S'));
   $('battleLog').textContent = battle.log;
+  $('partyStatus').textContent = battle.tournament
+    ? run.party.map(member => member.name + ' · ' + member.move).join('  /  ') + '  ·  GEAR +' + run.gear.attack + ' ATK / ' + run.gear.defense + ' DEF'
+    : run.ally ? 'CALL FRIEND · ' + run.ally.name : '';
+  $('playerName').textContent = player.name;
+  $('playerSkill').textContent = LEADS[player.outfit].skill;
+  $('playerHp').textContent = Math.ceil(player.hp) + ' / ' + player.maxHp;
+  const hpFill = $('playerHpFill');
+  hpFill.style.width = clamp(player.hp / player.maxHp, 0, 1) * 100 + '%';
+  hpFill.style.background = player.hp / player.maxHp < .28 ? 'var(--pink)' : 'var(--cyan)';
+  $('resourceRow').replaceChildren(...[
+    'FOCUS ' + player.focus, 'AMMO ' + player.ammo + '/5', 'AID ' + player.medkits,
+    battle.tournament ? 'LIVES ' + run.lives + '/' + MAX_LIVES : ''
+  ].filter(Boolean).map(label => { const span = document.createElement('span'); span.textContent = label; return span; }));
+  $('stormCombat').textContent = gap(player, ENGINE) > run.radius
+    ? 'STORM CLOSING · NEXT ROUND COSTS HP' : 'SAFE ZONE · ' + Math.ceil(run.radius) + ' M';
   setGroup('targets', liveTargets().map((a, i) => {
-    const intent = a.postponed ? 'Interrupted' : a.intentType + ' → ' + (a.target === player ? 'you' : a.target.name);
-    const button = battleButton(a.name + ' · ' + a.hp + ' HP', intent + (a.known ? ' · Weak: ' + a.weakness : ''), () => {
-      battle.target = a; renderBattle();
-    });
+    const intent = a.postponed ? 'INTERRUPTED' : a.intentType.toUpperCase() + ' ' + a.intentDamage + ' → ' + (a.target === player ? 'YOU' : a.target.name.toUpperCase());
+    const button = document.createElement('button');
     button.dataset.battleControl = 'target-' + i;
+    button.setAttribute('aria-label', a.name + ', ' + Math.ceil(a.hp) + ' HP. Intends ' + intent + (a.known ? '. Weak to ' + a.weakness : '. Weakness unknown'));
     button.setAttribute('aria-pressed', a === battle.target);
+    const name = document.createElement('span'); name.className = 'enemy-name'; name.textContent = a.name;
+    const meta = document.createElement('span'); meta.className = 'enemy-meta'; meta.textContent = Math.ceil(a.hp) + ' / ' + a.maxHp + ' HP';
+    const health = document.createElement('span'); health.className = 'enemy-health';
+    const fill = document.createElement('i'); fill.style.width = clamp(a.hp / a.maxHp, 0, 1) * 100 + '%'; health.append(fill);
+    const attack = document.createElement('span'); attack.className = 'enemy-intent'; attack.textContent = intent;
+    button.append(name, meta, health, attack);
+    if (a.known) { const weakness = document.createElement('span'); weakness.className = 'enemy-intent enemy-weakness'; weakness.textContent = 'WEAK · ' + a.weakness.toUpperCase(); button.append(weakness); }
+    const squadInfo = battle.tournament && a.party ? 'Squad: ' + a.party.map(member => member.name + ' · ' + member.move).join(', ') + ' · Gear +' + (a.gear?.attack || 0) + ' ATK / ' + (a.gear?.defense || 0) + ' DEF' : '';
+    if (squadInfo) button.title = squadInfo;
+    button.onclick = () => {
+      battle.target = a; battle.cameraState = 'target'; battle.cameraFocusActor = player; battle.cameraTargetActor = a;
+      battle.cameraTimer = reducedMotion ? 0 : .82; renderBattle();
+    };
+    button.onfocus = button.onmouseenter = () => setCommandHint(a.name + ' plans ' + intent + (a.known ? ' · Weak to ' + a.weakness + '.' : ' · weakness unknown.') + (squadInfo ? ' ' + squadInfo : ''));
     button.disabled = waiting;
     return button;
   }));
   setGroup('positions', battle.positions.map((p, i) => {
-    const button = battleButton(p.name, null, () => moveInBattle(i));
+    const button = document.createElement('button');
+    const name = document.createElement('span'); name.className = 'position-name'; name.textContent = p.name;
+    const cover = document.createElement('small'); cover.textContent = p.cover ? 'GUN COVER' : 'OPEN';
+    button.append(name, cover);
+    button.onclick = () => moveInBattle(i);
+    button.onfocus = button.onmouseenter = () => {
+      const description = p.cover ? 'Cover cuts incoming gun damage.' : 'Open ground; gunfire is unshielded.';
+      $('positionHint').textContent = p.name.toUpperCase() + ' · ' + description + (battle.moved ? ' · MOVE USED' : '');
+    };
+    button.onblur = button.onmouseleave = () => { $('positionHint').textContent = ''; };
+    button.title = p.name + (p.cover ? ': cover reduces incoming gun damage.' : ': no cover from gunfire.');
     button.dataset.battleControl = 'position-' + i;
     button.setAttribute('aria-current', battle.place === i);
+    button.setAttribute('aria-label', p.name + (p.cover ? ', gun cover' : ', open ground') + (battle.place === i ? ', current position' : ''));
     button.disabled = waiting || battle.moved || battle.place === i;
     return button;
   }));
   setGroup('commands', COMMANDS.filter(c => !c.show || c.show()).map(c => {
-    const button = battleButton(c.label?.() || c.name, c.help(battle.target), () => command(c));
+    const button = document.createElement('button');
+    const name = document.createElement('span'); name.className = 'command-name'; name.textContent = c.label?.() || c.name;
+    const key = document.createElement('span'); key.className = 'command-key'; key.textContent = COMMAND_DIGITS[c.name];
+    button.append(name, key);
+    button.title = commandUnavailable(c, battle.target) || c.help(battle.target);
+    button.onclick = () => command(c);
+    button.onfocus = button.onmouseenter = () => setCommandHint(commandUnavailable(c, battle.target) || c.help(battle.target));
     button.dataset.battleControl = c.name;
     button.disabled = waiting || !c.can(battle.target);
     return button;
   }));
+  $('commandHint').textContent = waiting ? 'Rivals act, and your party fights alongside you.' : battle.moved
+    ? 'Movement used. Choose an action; enemy intent updates at turn end.'
+    : (COMMANDS.find(c => c.name === 'Shoot')?.help(battle.target) || 'Choose an action.');
+  $('positionHint').textContent = battle.moved ? 'POSITION · ' + battle.positions[battle.place]?.name.toUpperCase() + ' · MOVE USED' : '';
   if (focusId && !waiting) {
     const next = [...$('battle').querySelectorAll('button')].find(b => b.dataset.battleControl === focusId && !b.disabled);
-    (next || $('commands').querySelector('button:not(:disabled)'))?.focus({ preventScroll: true });
+    if (active?.dataset?.battleControl) (next || $('commands').querySelector('button:not(:disabled)'))?.focus({ preventScroll: true });
   }
+}
+function layoutBattleUi() {
+  if (!battle) return;
+  const small = innerWidth <= 760 || innerHeight <= 470;
+  const portrait = innerHeight > innerWidth;
+  const targets = [...$('targets').querySelectorAll('button')];
+  const enemies = liveTargets();
+  targets.forEach((button, i) => {
+    const actor = enemies[i]; if (!actor) return;
+    const point = projectPoint(actor.x, actor.y + 3.35, actor.z);
+    if (portrait) {
+      button.style.transform = 'translate(-100%,0)';
+      button.style.left = (innerWidth - 8) + 'px';
+      button.style.top = (146 + i * 88) + 'px';
+    } else {
+      button.style.transform = '';
+      const spread = (i - (targets.length - 1) / 2) * (small ? Math.min(220, innerWidth * .44) : 24);
+      button.style.left = clamp(point.x + spread, small ? 98 : 145, innerWidth - (small ? 98 : 145)) + 'px';
+      button.style.top = clamp(point.y, 132, innerHeight - (small ? 210 : 130)) + 'px';
+    }
+  });
+  const positions = [...$('positions').querySelectorAll('button')];
+  positions.forEach((button, i) => {
+    const p = battle.positions[i]; if (!p) return;
+    const point = projectPoint(p.x, .25, p.z);
+    button.style.left = clamp(point.x, 46, innerWidth - 46) + 'px';
+    button.style.top = clamp(point.y, 125, innerHeight - (small ? 170 : 84)) + 'px';
+  });
+  const panel = $('activeCommands');
+  if (small) { panel.style.left = ''; panel.style.top = ''; return; }
+  const point = projectPoint(player.x, player.y + 1, player.z);
+  const width = panel.offsetWidth || 300, height = panel.offsetHeight || 420;
+  panel.style.left = clamp(point.x - width - 34, 18, innerWidth - width - 18) + 'px';
+  panel.style.top = clamp(point.y - height * .5, 115, innerHeight - height - 18) + 'px';
 }
 function attackFx(from, to, color, shot = false) {
   from.yaw = yawTo(to.x - from.x, to.z - from.z);
@@ -864,18 +1254,8 @@ function mainMenu() {
   clearInput(); unlock(); syncAudio(); updateVisibility();
   $('playBtn').focus();
 }
-function chooseLead(index) {
-  selectedLead = index;
-  for (const [i, button] of [...$('crew').children].entries()) button.setAttribute('aria-pressed', i === index);
-}
-$('crew').replaceChildren(...LEADS.map((lead, i) => {
-  const button = battleButton(lead.name, lead.skill, () => chooseLead(i));
-  button.style.setProperty('--crew', lead.color);
-  button.title = lead.title + ' · ' + lead.help;
-  return button;
-}));
-chooseLead(0);
-$('playBtn').onclick = () => prologue();
+$('playBtn').onclick = startRun;
+$('prepStart').onclick = commitPrep;
 $('touchToggle').onclick = () => { useTouch = !useTouch; updateVisibility(); };
 $('againBtn').onclick = startRun;
 $('pauseBtn').onclick = () => setPaused(true);
@@ -890,6 +1270,27 @@ function rotateLook(dx, dy, scale = .0038) {
 }
 const preventDefault = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space']);
 const battleKeys = ['Shoot', 'Strike', 'Read', 'Cube power', 'Reload', 'Guard', 'First aid', 'Call friend', 'End turn'];
+const battleRaycaster = new T.Raycaster(), battlePointer = new T.Vector2();
+function selectBattleAt(event) {
+  if (!battle || paused) return;
+  const rect = view.getBoundingClientRect();
+  battlePointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+  battleRaycaster.setFromCamera(battlePointer, camera);
+  const rings = laneRings.filter(ring => ring.visible);
+  const models = liveTargets().map(a => a.model);
+  const hits = battleRaycaster.intersectObjects([...rings, ...models], true);
+  for (const hit of hits) {
+    const ringIndex = rings.indexOf(hit.object);
+    if (ringIndex >= 0) { moveInBattle(ringIndex); return; }
+    let object = hit.object;
+    while (object && !models.includes(object)) object = object.parent;
+    const target = liveTargets().find(a => a.model === object);
+    if (target) {
+      battle.target = target; battle.cameraState = 'target'; battle.cameraFocusActor = player; battle.cameraTargetActor = target;
+      battle.cameraTimer = reducedMotion ? 0 : .82; renderBattle(); return;
+    }
+  }
+}
 addEventListener('keydown', e => {
   if (!(mode === 'explore' || mode === 'battle')) return;
   if (e.code === 'Escape' && !e.repeat) { setPaused(!paused); return; }
@@ -915,6 +1316,7 @@ document.addEventListener('mousemove', e => {
   if (document.pointerLockElement === view && mode === 'explore' && !paused) rotateLook(e.movementX, e.movementY);
 });
 view.addEventListener('pointerdown', e => {
+  if (mode === 'battle' && !paused) { selectBattleAt(e); return; }
   if (mode !== 'explore' || paused) return;
   if (e.pointerType === 'mouse' && !useTouch) {
     try { view.requestPointerLock?.()?.catch?.(() => {}); } catch {}
@@ -926,6 +1328,14 @@ view.addEventListener('pointerdown', e => {
   view.setPointerCapture(e.pointerId);
 });
 view.addEventListener('pointermove', e => {
+  if (mode === 'battle' && !paused) {
+    const rect = view.getBoundingClientRect();
+    battlePointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    battleRaycaster.setFromCamera(battlePointer, camera);
+    const hits = battleRaycaster.intersectObjects([...laneRings.filter(r => r.visible), ...liveTargets().map(a => a.model)], true);
+    view.style.cursor = hits.length ? 'pointer' : 'default';
+    return;
+  }
   if (lookPointer?.id !== e.pointerId || mode !== 'explore') return;
   rotateLook(e.clientX - lookPointer.x, e.clientY - lookPointer.y, .006);
   lookPointer.x = e.clientX; lookPointer.y = e.clientY;
@@ -1050,7 +1460,8 @@ function updateHud() {
   $('radioText').textContent = mode === 'battle'
     ? (outside ? 'Outside the safe circle. Rounds cost storm damage.' : 'Choose a position, then spend an action.')
     : run.radio;
-  $('numbers').textContent = Math.ceil(player.hp) + '/' + player.maxHp + ' HP · ' + player.focus + ' Focus · ' + living + ' left · ' +
+  const circuit = run.tournament ? ' · Tournament ' + run.tournament + '/' + MAX_TOURNAMENTS + ' · ' + run.lives + '/' + MAX_LIVES + ' lives' : '';
+  $('numbers').textContent = Math.ceil(player.hp) + '/' + player.maxHp + ' HP · ' + player.focus + ' Focus · ' + living + ' left' + circuit + ' · ' +
     (outside ? 'In storm' : run.time <= 32 ? 'Storm in ' + fmtTime(32 - run.time) : 'Circle ' + Math.ceil(run.radius) + ' m') +
     (run.wanted ? ' · Wanted ★' : '') + (player.car ? ' · ' + Math.round(Math.abs(player.car.speed) * 2.24) + ' mph' : '');
   $('stormTint').style.opacity = outside ? .8 : 0;
@@ -1069,15 +1480,42 @@ const cameraAim = new T.Vector3(), cameraTarget = new T.Vector3(), cameraDir = n
 const cameraRay = new T.Ray(), cameraHit = new T.Vector3();
 function updateCamera(dt) {
   if (battle) {
-    const living = liveTargets();
-    const x = (player.x + living.reduce((sum, a) => sum + a.x, 0)) / (living.length + 1);
-    const z = (player.z + living.reduce((sum, a) => sum + a.z, 0)) / (living.length + 1);
     const portrait = camera.aspect < 1;
     if (portrait && (!camera.view?.enabled || camera.view.fullWidth !== innerWidth || camera.view.fullHeight !== innerHeight)) {
-      camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .11, innerWidth, innerHeight);
+      camera.setViewOffset(innerWidth, innerHeight, 0, 0, innerWidth, innerHeight);
     } else if (!portrait && camera.view?.enabled) camera.clearViewOffset();
-    cameraAim.set(x, .7, z + (portrait ? 7 : 6));
-    cameraTarget.set(x + 2.8, portrait ? 19 : 13, z + (portrait ? 24 : 16));
+    if (battle.cameraTimer > 0 && dt > 0) {
+      battle.cameraTimer = Math.max(0, battle.cameraTimer - dt);
+      if (!battle.cameraTimer && !battle.resolving) battle.cameraState = 'command';
+    }
+    const living = liveTargets();
+    const state = battle.cameraState || 'command';
+    if (state === 'position') {
+      const group = [player, ...living];
+      const x = group.reduce((sum, a) => sum + a.x, 0) / group.length;
+      const z = group.reduce((sum, a) => sum + a.z, 0) / group.length;
+      cameraAim.set(x, .6, z);
+      cameraTarget.set(x + (portrait ? 0 : 2), portrait ? 28 : 19, z + (portrait ? 29 : 18));
+    } else if (state === 'target' || state === 'action' || state === 'enemy') {
+      const source = battle.cameraFocusActor || player;
+      const target = battle.cameraTargetActor || battle.target || player;
+      const dx = target.x - source.x, dz = target.z - source.z, length = Math.max(.1, hyp(dx, dz));
+      const midX = (source.x + target.x) * .5, midZ = (source.z + target.z) * .5;
+      const distance = portrait ? 20 : state === 'action' ? 12.5 : 13.5;
+      const sideX = dz / length, sideZ = -dx / length;
+      cameraAim.set(midX, .8, midZ);
+      cameraTarget.set(midX - dx / length * distance * .6 + sideX * distance * .16,
+        portrait ? 13.5 : 7.8, midZ - dz / length * distance * .6 + sideZ * distance * .16);
+    } else {
+      const target = battle.target || living[0] || player;
+      const dx = target.x - player.x, dz = target.z - player.z, length = Math.max(.1, hyp(dx, dz));
+      const sideX = dz / length, sideZ = -dx / length;
+      const distance = portrait ? 20 : 12.5;
+      const x = player.x * .8 + target.x * .2, z = player.z * .8 + target.z * .2;
+      cameraAim.set(x, .9, z);
+      cameraTarget.set(player.x - dx / length * distance * .6 + sideX * distance * .16,
+        portrait ? 13.5 : 7.6, player.z - dz / length * distance * .6 + sideZ * distance * .16);
+    }
   } else {
     if (camera.view?.enabled) camera.clearViewOffset();
     const f = forward(camYaw), distance = player.car ? 8 : 5.5;
@@ -1095,7 +1533,7 @@ function updateCamera(dt) {
   }
   cameraTarget.copy(cameraAim).addScaledVector(cameraDir, distance);
   if (needsCamera || reducedMotion) camera.position.copy(cameraTarget);
-  else camera.position.lerp(cameraTarget, 1 - Math.exp(-dt * 9));
+  else camera.position.lerp(cameraTarget, 1 - Math.exp(-dt * (battle ? 6.5 : 9)));
   needsCamera = false;
   camera.lookAt(cameraAim);
 }
@@ -1135,7 +1573,8 @@ function frame(now) {
   beacon.position.set(marker.x, 6.35, marker.z);
   beaconRing.position.set(marker.x, .22, marker.z);
   placeBattleMarkers();
-  updateCamera(dt);
+  updateCamera(paused ? 0 : dt);
+  layoutBattleUi();
   streets.update(clock, .12 + (110 - run.radius) / 200, camera);
   renderer.render(scene, camera);
 }
