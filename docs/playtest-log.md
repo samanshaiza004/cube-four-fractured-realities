@@ -98,3 +98,13 @@ Captured the corrected battle scene at **1920×1080**, **1280×720**, and **844�
 **Touch-control route:** at 844×390, enabled `Touch controls`, drew Ethan, entered Vice, and used the `Recruit Yukari Takeba` prompt. The HUD reported the recruitment and the companion rendered alongside the lead. A drag on the virtual movement stick changed the actor's facing and the scene framing. These interactions used the browser's touch-control mode with pointer automation; they were not run on a physical handset. The prior W-key hold and Frisco Dojo prompt test also confirmed travel to the training node, and `Enter` completed training (lead reached level 2, HP maximum 108, currency dropped by $10).
 
 **Console:** no errors; the same existing Three.js r150 legacy-script deprecation warning was the only warning. The production and touch-mode captures were emitted inline in the Codex task transcript and are not saved as repository image files.
+
+## M1.5 cross-browser HTTPS retry — 2026-12-04
+
+**Environment:** host in an in-app browser on the PR's automatic Netlify deploy preview (`https://deploy-preview-2--phenomenal-swan-028b12.netlify.app/`); guest in the separate Firefox application/profile, on the same workstation and network. The preview is not production.
+
+**Steps and result:** created room `SBSNWW97`; the host displayed `Room ready` and `Players · 1/4`. In Firefox, used the rendered Join Room form and submitted the exact code. The guest entered `Connecting`, then showed `Connection timed out` and `Could not open the room command channel. Check the code and network, then retry.` The host stayed at `1/4`; no guest roster or seat was received. This reproduces the same pre-handshake failure over HTTPS in a separate browser application. A second separate-Firefox attempt against the local HTTP host (`586EGYCR`) produced the same channel-open timeout.
+
+**Interpretation limits:** the visible timeout is before the guest can send the reliable join command, so the session layer did not receive or reject it. `Room ready` confirms PeerJS signaled host readiness, not a working WebRTC data channel. These tests still use one workstation and network; they do not establish cross-device or different-network behavior and do not identify whether the failure is ICE/network policy, browser context, or another transport issue. No TURN service was configured. The HTTPS preview came from the PR's automatic preview check; no production deployment or external service was provisioned.
+
+**Next evidence needed:** collect PeerJS peer/data-channel error events from a browser/network where the channel can open, then complete two-human-plus-two-AI and four-human circuits and test a separate device/network. Keep M1.5 in progress until those paths are demonstrated.
