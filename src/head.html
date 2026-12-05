@@ -34,6 +34,41 @@ h2{font-size:clamp(1.45rem,4vw,2.7rem);font-weight:900}
 #menu h1 span{display:block;font-size:clamp(1.1rem,3vw,1.8rem);font-style:normal;letter-spacing:.025em;color:var(--pink);margin:5px 0 14px}
 #menu .intro{max-width:42ch;color:var(--muted)}
 #leadDraw{color:var(--gold);font-size:.82rem;margin:12px 0}
+#roomActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+#roomActions button{min-width:0}
+#joinRoomPanel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-top:8px;padding:10px;background:#171324e8;border-left:3px solid var(--cyan)}
+#joinRoomPanel label{grid-column:1/-1;color:var(--muted);font-size:.75rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+#joinRoomPanel input{width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:#100d1b;color:var(--paper);font:800 1rem ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+#joinRoomPanel input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#joinRoomHint{grid-column:1/-1;color:var(--muted);font-size:.72rem}
+#joinRoomStatus{grid-column:1/-1;color:var(--gold);font-size:.78rem}
+#roomLobby .room-card{width:min(660px,100%);border-top-color:var(--cyan)}
+.room-card h2{margin:9px 0 5px}
+.room-intro{color:var(--muted);font-size:.86rem}
+.room-code-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 10px;padding:10px 12px;background:linear-gradient(100deg,#281946,#171324);border-left:4px solid var(--gold)}
+.room-code-label{display:block;color:var(--muted);font-size:.68rem;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+#roomCode{display:block;margin-top:2px;color:var(--gold);font:900 clamp(1rem,4vw,1.35rem)/1.15 ui-monospace,monospace;letter-spacing:.16em}
+#roomCopyCodeBtn{min-height:40px;text-align:center;font-size:.78rem}
+#roomConnectionStatus{display:flex;align-items:center;gap:7px;color:var(--cyan);font-size:.76rem;font-weight:800}
+#roomConnectionStatus::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+#roomStatus{min-height:1.2em;margin:3px 0 13px;color:var(--muted);font-size:.78rem}
+.room-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.room-slot{min-width:0;padding:10px;background:#171324;border:1px solid #51436c;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+.room-slot.host-slot{border-color:#a779cf}
+.room-slot-head{display:flex;align-items:center;gap:8px;min-width:0}
+.room-slot-number{display:grid;place-items:center;width:25px;height:25px;flex:none;background:#33234c;color:var(--pink);font:900 .68rem ui-monospace,monospace;clip-path:polygon(0 0,100% 0,85% 100%,0 100%)}
+.room-player{display:grid;gap:1px;min-width:0;flex:1}
+.room-player strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem}
+.room-player small{color:var(--muted);font-size:.67rem}
+.room-slot-state{flex:none;padding:3px 6px;border:1px solid #594a71;color:var(--muted);font-size:.59rem;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
+.host-slot .room-slot-state{border-color:#a779cf;color:#d9b9f4}
+.room-picks{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;padding-top:8px;border-top:1px solid #443754}
+.room-picks div{min-width:0}
+.room-picks small{display:block;color:var(--muted);font-size:.59rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+.room-picks strong{display:block;overflow:hidden;margin-top:2px;text-overflow:ellipsis;white-space:nowrap;color:var(--paper);font-size:.7rem}
+.room-actions{justify-content:space-between;align-items:center;margin-top:14px}
+.room-actions .room-exit{background:transparent;border-color:transparent;color:var(--muted)}
+.room-actions .room-exit:hover:not(:disabled){background:#30243e;border-color:var(--line);color:var(--paper)}
 #crew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:16px 0}
 #crew button{border-left:4px solid var(--crew);background:#271747e8}
 #crew button[aria-pressed=true]{background:#552754}
@@ -181,6 +216,21 @@ body.combat #navHud{background:none;border:0}
   #commands{grid-template-columns:repeat(3,minmax(0,1fr))}
   #commands button{min-height:40px;font-size:.74rem}
 }
+@media(max-width:560px){
+  #roomLobby .room-card{padding:15px}
+  .room-code-row{gap:7px;padding:8px}
+  #roomCode{font-size:1rem;letter-spacing:.1em}
+  #roomCopyCodeBtn{padding:7px 9px;font-size:.7rem}
+  .room-slots{gap:6px}
+  .room-slot{padding:8px}
+  .room-slot-number{width:21px;height:22px;font-size:.6rem}
+  .room-player strong{font-size:.7rem}
+  .room-player small{font-size:.58rem}
+  .room-slot-state{padding:2px 4px;font-size:.52rem}
+  .room-picks{gap:5px;margin-top:8px;padding-top:6px}
+  .room-picks small{font-size:.53rem}
+  .room-picks strong{font-size:.62rem}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 @media(prefers-reduced-motion:reduce){#battleBanner.show{animation:none;opacity:1}}
 </style>
@@ -195,7 +245,54 @@ body.combat #navHud{background:none;border:0}
     <p id="leadDraw">One lead · up to three party members · five lives</p>
     <button id="playBtn" class="primary">Draw a lead &amp; enter Vice</button>
     <button id="touchToggle" aria-pressed="false">Touch controls</button>
+    <div id="roomActions" role="group" aria-label="Play with friends">
+      <button id="createRoomBtn">Create Room</button>
+      <button id="showJoinRoomBtn">Join Room</button>
+    </div>
+    <form id="joinRoomPanel" class="hidden" aria-labelledby="joinRoomLabel">
+      <label id="joinRoomLabel" for="roomCodeInput">Join with an invite code</label>
+      <input id="roomCodeInput" name="roomCode" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="ENTER CODE" aria-describedby="joinRoomHint joinRoomStatus">
+      <button id="joinRoomBtn" class="primary" type="submit">Join Room</button>
+      <small id="joinRoomHint">Ask the room host for their invite code.</small>
+      <p id="joinRoomStatus" role="status" aria-live="polite"></p>
+    </form>
     <p id="controlsHelp"></p><p id="menuNote" role="status"></p>
+  </div>
+</section>
+<section id="roomLobby" class="screen hidden" aria-labelledby="roomLobbyTitle">
+  <div class="card room-card">
+    <div class="label">Private room</div>
+    <h2 id="roomLobbyTitle">Your room</h2>
+    <p class="room-intro">Share the invite code. Up to four players can enter the arena.</p>
+    <div class="room-code-row">
+      <div><span class="room-code-label">Invite code</span><code id="roomCode" aria-label="Room invite code">— — — —</code></div>
+      <button id="roomCopyCodeBtn" type="button" aria-label="Copy room invite code" disabled>Copy code</button>
+    </div>
+    <p id="roomConnectionStatus" role="status" aria-live="polite">Connecting to the room…</p>
+    <p id="roomStatus" role="status" aria-live="polite">Waiting for players…</p>
+    <h3 class="label" id="roomPlayersLabel">Players · 1/4</h3>
+    <ol class="room-slots" aria-labelledby="roomPlayersLabel">
+      <li id="roomSlot1" class="room-slot host-slot" data-slot="0">
+        <div class="room-slot-head"><span class="room-slot-number" aria-hidden="true">01</span><div class="room-player"><strong id="roomSlot1Name">You · host</strong><small id="roomSlot1Role">Room host</small></div><span id="roomSlot1State" class="room-slot-state">Here</span></div>
+        <div class="room-picks"><div><small>Contestant</small><strong id="roomSlot1Contestant">Not chosen</strong></div><div><small>Controls</small><strong id="roomSlot1Controller">Keyboard + touch</strong></div></div>
+      </li>
+      <li id="roomSlot2" class="room-slot" data-slot="1">
+        <div class="room-slot-head"><span class="room-slot-number" aria-hidden="true">02</span><div class="room-player"><strong id="roomSlot2Name">Open seat</strong><small id="roomSlot2Role">Invite a player</small></div><span id="roomSlot2State" class="room-slot-state">Open</span></div>
+        <div class="room-picks"><div><small>Contestant</small><strong id="roomSlot2Contestant">Waiting</strong></div><div><small>Controls</small><strong id="roomSlot2Controller">Waiting</strong></div></div>
+      </li>
+      <li id="roomSlot3" class="room-slot" data-slot="2">
+        <div class="room-slot-head"><span class="room-slot-number" aria-hidden="true">03</span><div class="room-player"><strong id="roomSlot3Name">Open seat</strong><small id="roomSlot3Role">Invite a player</small></div><span id="roomSlot3State" class="room-slot-state">Open</span></div>
+        <div class="room-picks"><div><small>Contestant</small><strong id="roomSlot3Contestant">Waiting</strong></div><div><small>Controls</small><strong id="roomSlot3Controller">Waiting</strong></div></div>
+      </li>
+      <li id="roomSlot4" class="room-slot" data-slot="3">
+        <div class="room-slot-head"><span class="room-slot-number" aria-hidden="true">04</span><div class="room-player"><strong id="roomSlot4Name">Open seat</strong><small id="roomSlot4Role">Invite a player</small></div><span id="roomSlot4State" class="room-slot-state">Open</span></div>
+        <div class="room-picks"><div><small>Contestant</small><strong id="roomSlot4Contestant">Waiting</strong></div><div><small>Controls</small><strong id="roomSlot4Controller">Waiting</strong></div></div>
+      </li>
+    </ol>
+    <div class="buttons room-actions">
+      <button id="roomLeaveBtn" type="button" class="room-exit">Leave room</button>
+      <button id="roomStartBtn" type="button" class="primary" disabled>Start Match</button>
+    </div>
   </div>
 </section>
 <section id="prep" class="screen hidden" aria-labelledby="prepTitle">

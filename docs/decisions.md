@@ -73,3 +73,31 @@ At a tournament boundary, a knocked-out lead revives using `knockoutLeadRecovery
 **Status:** Accepted; browser revalidated after the fix.
 
 At 844×390, the projected Saman and Kevin cards overlapped by about 19×18 CSS pixels despite fitting within the viewport. In short landscape layouts, the interface now resolves overlapping target-card bounds horizontally, then keeps the group within the viewport. The browser playtest runner checks both overflow and pairwise card collisions. Post-fix rendered captures at 844×390, 1280×720, and 1920×1080 show no target-card collisions or viewport overflow.
+
+## D-010 — Transport-independent multiplayer session seam
+
+**Status:** Accepted for M1.5; user approved before session tests or implementation.
+
+Keep `CubeCompetition` as the single authoritative rules engine. A pure `CubeRoomSession` owns room membership/controller assignments, authoritative competition state, per-connection protocol cursors, pending tournament commands, and reconnection ownership. Its public interface is `createSession`, `receive`, `advance`, and `snapshotFor`. `receive` derives the acting contestant from trusted transport connection identity and a session token; the untrusted envelope cannot nominate a contestant or supply elapsed time, health, damage, or inventory. `advance` accepts only host-owned monotonic clock progress and fills missing/disconnected commands through the existing AI policy. `snapshotFor` returns committed state and never exposes pending rival commands or other clients' resume tokens.
+
+The protocol is versioned and sequence-numbered. Exact duplicate request IDs replay their prior acknowledgement; conflicting or stale requests reject without mutating simulation state. State transitions and domain events remain serializable and deterministic. Movement intent is validated and advanced at a host-controlled fixed step; rendered movement snapshots are separately rate-limited and interpolated.
+
+## D-011 — PeerJS as the first host-authoritative network adapter
+
+**Status:** Accepted for prototype after user approval; no service deployed.
+
+The room creator's browser is the sole simulation authority. PeerJS supplies WebRTC signaling and browser data connections; it does not validate game commands or hold room state. The short room code identifies the host peer, but join tokens and seat ownership are still validated by the host. A guest disconnect hands its contestant to AI and permits token-based reconnection. Host disconnection ends the authority for that room; M1.5 will document this limitation and will not claim host migration.
+
+PeerJS Cloud signaling is authorized for the initial adapter. No TURN relay or managed backend is authorized. Symmetric-NAT and blocked-network cases may fail without TURN, so different-network testing is required before Internet-reliability claims. Same-profile tabs, a separate Firefox application on local HTTP, and a separate Firefox application against the PR's HTTPS preview all reached host `Room ready` but failed to open the guest's reliable protocol channel; every host stayed at 1/4. This reproduces the failure across browser contexts and page security schemes, but does not identify whether ICE/TURN, network policy, browser isolation, or another cause is responsible. A host-ready signaling event is not evidence of an open peer data channel. Cloudflare Durable Objects remain a possible later managed-authority adapter; they require a Worker deployment and are outside the current authorization.
+
+## D-012 — Rotate deterministic preparation action priority
+
+**Status:** Accepted for M1.5.
+
+At each host-controlled preparation step, apply available human and AI actions in the circuit's seeded contestant tie order rotated by the authoritative tick. This removes the fixed implementation bias that applied every human claim before every AI claim while keeping identical runs reproducible. This order does not establish strategic fairness by itself; test contested-resource outcomes and revise from evidence.
+
+## D-013 — Lock tournament intent after first accepted submission
+
+**Status:** Accepted for M1.5.
+
+Each contestant may queue one action per tournament round. A later distinct action from the same seat is rejected without advancing its sequence or replacing its hidden pending action. This makes the command deadline meaningful and prevents a participant from silently changing a submitted action after seeing that other squads have responded. Pending command contents remain private until resolution.
