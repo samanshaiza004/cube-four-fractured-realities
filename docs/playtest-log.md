@@ -51,3 +51,11 @@ Captured the corrected battle scene at **1920×1080**, **1280×720**, and **844�
 **Console:** zero errors; one existing Three.js r150 warning that the legacy `build/three.js` script is deprecated and should move to ES modules or an alternative before r160. No gameplay exception was observed.
 
 **Assessment:** the KO recovery regression, persistent rule/composition runners, and target-card collision fix are validated in the corrected build. M1's complete-loop exit evidence is now satisfied. Keep the Saman lead skew, action-policy impact measurement, and camera scale as open balance/presentation questions for later milestones. The player command/control check demonstrates the UI can resolve a real action on both touch and keyboard, but it does not establish overall strategic fairness.
+
+## Production and touch-control preparation — 2026-12-04
+
+**Production route:** opened the built page without `?dev=1`. `Draw a lead & enter Vice` selected a protagonist, followed by one short Henry circuit handoff and `Drop into Vice`; the game then started its live 60-second preparation in the shared city. A visible `Recruit Ikora Rey` prompt was clicked in the world; the status changed to `Recruited Ikora Rey.`, the prompt closed, and the companion appeared beside the lead. This confirmed the production pointer path applies the shared simulation action rather than a development-only shortcut.
+
+**Touch-control route:** at 844×390, enabled `Touch controls`, drew Ethan, entered Vice, and used the `Recruit Yukari Takeba` prompt. The HUD reported the recruitment and the companion rendered alongside the lead. A drag on the virtual movement stick changed the actor's facing and the scene framing. These interactions used the browser's touch-control mode with pointer automation; they were not run on a physical handset. The prior W-key hold and Frisco Dojo prompt test also confirmed travel to the training node, and `Enter` completed training (lead reached level 2, HP maximum 108, currency dropped by $10).
+
+**Console:** no errors; the same existing Three.js r150 legacy-script deprecation warning was the only warning. The production and touch-mode captures were emitted inline in the Codex task transcript and are not saved as repository image files.
