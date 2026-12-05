@@ -34,6 +34,41 @@ h2{font-size:clamp(1.45rem,4vw,2.7rem);font-weight:900}
 #menu h1 span{display:block;font-size:clamp(1.1rem,3vw,1.8rem);font-style:normal;letter-spacing:.025em;color:var(--pink);margin:5px 0 14px}
 #menu .intro{max-width:42ch;color:var(--muted)}
 #leadDraw{color:var(--gold);font-size:.82rem;margin:12px 0}
+#roomActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+#roomActions button{min-width:0}
+#joinRoomPanel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-top:8px;padding:10px;background:#171324e8;border-left:3px solid var(--cyan)}
+#joinRoomPanel label{grid-column:1/-1;color:var(--muted);font-size:.75rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+#joinRoomPanel input{width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:#100d1b;color:var(--paper);font:800 1rem ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+#joinRoomPanel input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#joinRoomHint{grid-column:1/-1;color:var(--muted);font-size:.72rem}
+#joinRoomStatus{grid-column:1/-1;color:var(--gold);font-size:.78rem}
+#roomLobby .room-card{width:min(660px,100%);border-top-color:var(--cyan)}
+.room-card h2{margin:9px 0 5px}
+.room-intro{color:var(--muted);font-size:.86rem}
+.room-code-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 10px;padding:10px 12px;background:linear-gradient(100deg,#281946,#171324);border-left:4px solid var(--gold)}
+.room-code-label{display:block;color:var(--muted);font-size:.68rem;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+#roomCode{display:block;margin-top:2px;color:var(--gold);font:900 clamp(1rem,4vw,1.35rem)/1.15 ui-monospace,monospace;letter-spacing:.16em}
+#roomCopyCodeBtn{min-height:40px;text-align:center;font-size:.78rem}
+#roomConnectionStatus{display:flex;align-items:center;gap:7px;color:var(--cyan);font-size:.76rem;font-weight:800}
+#roomConnectionStatus::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+#roomStatus{min-height:1.2em;margin:3px 0 13px;color:var(--muted);font-size:.78rem}
+.room-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.room-slot{min-width:0;padding:10px;background:#171324;border:1px solid #51436c;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+.room-slot.host-slot{border-color:#a779cf}
+.room-slot-head{display:flex;align-items:center;gap:8px;min-width:0}
+.room-slot-number{display:grid;place-items:center;width:25px;height:25px;flex:none;background:#33234c;color:var(--pink);font:900 .68rem ui-monospace,monospace;clip-path:polygon(0 0,100% 0,85% 100%,0 100%)}
+.room-player{display:grid;gap:1px;min-width:0;flex:1}
+.room-player strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem}
+.room-player small{color:var(--muted);font-size:.67rem}
+.room-slot-state{flex:none;padding:3px 6px;border:1px solid #594a71;color:var(--muted);font-size:.59rem;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
+.host-slot .room-slot-state{border-color:#a779cf;color:#d9b9f4}
+.room-picks{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;padding-top:8px;border-top:1px solid #443754}
+.room-picks div{min-width:0}
+.room-picks small{display:block;color:var(--muted);font-size:.59rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+.room-picks strong{display:block;overflow:hidden;margin-top:2px;text-overflow:ellipsis;white-space:nowrap;color:var(--paper);font-size:.7rem}
+.room-actions{justify-content:space-between;align-items:center;margin-top:14px}
+.room-actions .room-exit{background:transparent;border-color:transparent;color:var(--muted)}
+.room-actions .room-exit:hover:not(:disabled){background:#30243e;border-color:var(--line);color:var(--paper)}
 #crew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:16px 0}
 #crew button{border-left:4px solid var(--crew);background:#271747e8}
 #crew button[aria-pressed=true]{background:#552754}
@@ -181,6 +216,21 @@ body.combat #navHud{background:none;border:0}
   #commands{grid-template-columns:repeat(3,minmax(0,1fr))}
   #commands button{min-height:40px;font-size:.74rem}
 }
+@media(max-width:560px){
+  #roomLobby .room-card{padding:15px}
+  .room-code-row{gap:7px;padding:8px}
+  #roomCode{font-size:1rem;letter-spacing:.1em}
+  #roomCopyCodeBtn{padding:7px 9px;font-size:.7rem}
+  .room-slots{gap:6px}
+  .room-slot{padding:8px}
+  .room-slot-number{width:21px;height:22px;font-size:.6rem}
+  .room-player strong{font-size:.7rem}
+  .room-player small{font-size:.58rem}
+  .room-slot-state{padding:2px 4px;font-size:.52rem}
+  .room-picks{gap:5px;margin-top:8px;padding-top:6px}
+  .room-picks small{font-size:.53rem}
+  .room-picks strong{font-size:.62rem}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 @media(prefers-reduced-motion:reduce){#battleBanner.show{animation:none;opacity:1}}
 </style>
@@ -195,7 +245,54 @@ body.combat #navHud{background:none;border:0}
     <p id="leadDraw">One lead · up to three party members · five lives</p>
     <button id="playBtn" class="primary">Draw a lead &amp; enter Vice</button>
     <button id="touchToggle" aria-pressed="false">Touch controls</button>
+    <div id="roomActions" role="group" aria-label="Play with friends">
+      <button id="createRoomBtn">Create Room</button>
+      <button id="showJoinRoomBtn">Join Room</button>
+    </div>
+    <form id="joinRoomPanel" class="hidden" aria-labelledby="joinRoomLabel">
+      <label id="joinRoomLabel" for="roomCodeInput">Join with an invite code</label>
+      <input id="roomCodeInput" name="roomCode" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="ENTER CODE" aria-describedby="joinRoomHint joinRoomStatus">
+      <button id="joinRoomBtn" class="primary" type="submit">Join Room</button>
+      <small id="joinRoomHint">Ask the room host for their invite code.</small>
+      <p id="joinRoomStatus" role="status" aria-live="polite"></p>
+    </form>
     <p id="controlsHelp"></p><p id="menuNote" role="status"></p>
+  </div>
+</section>
+<section id="roomLobby" class="screen hidden" aria-labelledby="roomLobbyTitle">
+  <div class="card room-card">
+    <div class="label">Private room</div>
+    <h2 id="roomLobbyTitle">Your room</h2>
+    <p class="room-intro">Share the invite code. Up to four players can enter the arena.</p>
+    <div class="room-code-row">
+      <div><span class="room-code-label">Invite code</span><code id="roomCode" aria-label="Room invite code">— — — —</code></div>
+      <button id="roomCopyCodeBtn" type="button" aria-label="Copy room invite code" disabled>Copy code</button>
+    </div>
+    <p id="roomConnectionStatus" role="status" aria-live="polite">Connecting to the room…</p>
+    <p id="roomStatus" role="status" aria-live="polite">Waiting for players…</p>
+    <h3 class="label" id="roomPlayersLabel">Players · 1/4</h3>
+    <ol class="room-slots" aria-labelledby="roomPlayersLabel">
+      <li id="roomSlot1" class="room-slot host-slot" data-slot="0">
+        <div class="room-slot-head"><span class="room-slot-number" aria-hidden="true">01</span><div class="room-player"><strong id="roomSlot1Name">You · host</strong><small id="roomSlot1Role">Room host</small></div><span id="roomSlot1State" class="room-slot-state">Here</span></div>
+        <div class="room-picks"><div><small>Contestant</small><strong id="roomSlot1Contestant">Not chosen</strong></div><div><small>Controls</small><strong id="roomSlot1Controller">Keyboard + touch</strong></div></div>
+      </li>
+      <li id="roomSlot2" class="room-slot" data-slot="1">
+        <div class="room-slot-head"><span class="room-slot-number" aria-hidden="true">02</span><div class="room-player"><strong id="roomSlot2Name">Open seat</strong><small id="roomSlot2Role">Invite a player</small></div><span id="roomSlot2State" class="room-slot-state">Open</span></div>
+        <div class="room-picks"><div><small>Contestant</small><strong id="roomSlot2Contestant">Waiting</strong></div><div><small>Controls</small><strong id="roomSlot2Controller">Waiting</strong></div></div>
+      </li>
+      <li id="roomSlot3" class="room-slot" data-slot="2">
+        <div class="room-slot-head"><span class="room-slot-number" aria-hidden="true">03</span><div class="room-player"><strong id="roomSlot3Name">Open seat</strong><small id="roomSlot3Role">Invite a player</small></div><span id="roomSlot3State" class="room-slot-state">Open</span></div>
+        <div class="room-picks"><div><small>Contestant</small><strong id="roomSlot3Contestant">Waiting</strong></div><div><small>Controls</small><strong id="roomSlot3Controller">Waiting</strong></div></div>
+      </li>
+      <li id="roomSlot4" class="room-slot" data-slot="3">
+        <div class="room-slot-head"><span class="room-slot-number" aria-hidden="true">04</span><div class="room-player"><strong id="roomSlot4Name">Open seat</strong><small id="roomSlot4Role">Invite a player</small></div><span id="roomSlot4State" class="room-slot-state">Open</span></div>
+        <div class="room-picks"><div><small>Contestant</small><strong id="roomSlot4Contestant">Waiting</strong></div><div><small>Controls</small><strong id="roomSlot4Controller">Waiting</strong></div></div>
+      </li>
+    </ol>
+    <div class="buttons room-actions">
+      <button id="roomLeaveBtn" type="button" class="room-exit">Leave room</button>
+      <button id="roomStartBtn" type="button" class="primary" disabled>Start Match</button>
+    </div>
   </div>
 </section>
 <section id="prep" class="screen hidden" aria-labelledby="prepTitle">
@@ -1884,6 +1981,8 @@ const Streets = (() => {
   });
 });
 
+</script>
+<script>
 'use strict';
 (function exposeCubeCompetitionAI(root, build) {
   const api = build();
@@ -2030,7 +2129,905 @@ const Streets = (() => {
   });
 });
 
+</script>
+<script>
+(function exposeCubeRoomSession(root, build) {
+  const dependencies = typeof module === 'object' && module.exports
+    ? { competition: require('./competition.js'), ai: require('./competition-ai.js') }
+    : { competition: root?.CubeCompetition, ai: root?.CubeCompetitionAI };
+  const api = build(dependencies);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.CubeRoomSession = api;
+})(typeof globalThis === 'undefined' ? this : globalThis, function buildCubeRoomSession(moduleDependencies) {
+  'use strict';
+
+const DEFAULTS = Object.freeze({ seats: 4, protocolVersion: 1, stepMs: 100, prepStepsPerSecond: 10, tournamentDeadlineSteps: 300, commandHistory: 128 });
+
+const clone = value => JSON.parse(JSON.stringify(value));
+const MIN_RESUME_TOKEN_LENGTH = 32;
+const MAX_MOVEMENT_COMPONENT = 1;
+function stableStringify(value) {
+  if (Array.isArray(value)) return '[' + value.map(stableStringify).join(',') + ']';
+  if (value && typeof value === 'object') return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + stableStringify(value[key])).join(',') + '}';
+  return JSON.stringify(value);
+}
+function dependenciesOf(dependencies = {}) {
+  return {
+    competition: dependencies.competition || moduleDependencies.competition,
+    ai: dependencies.ai || moduleDependencies.ai
+  };
+}
+function event(type, data = {}) { return { type, ...data }; }
+function failure(state, reason, type = 'CommandRejected') {
+  return { state, events: [event(type, { reason })] };
+}
+function findSeat(state, connectionId) { return state.seats.find(seat => seat.connectionId === connectionId); }
+function contestantFor(state, seat) {
+  return state.competitionState?.contestants.find(person => person.id === seat.contestantId);
+}
+
+function createSession(config = {}, dependencies) {
+  const seats = Math.max(2, Math.min(4, Number.isInteger(config.seats) ? config.seats : DEFAULTS.seats));
+  if (config.hostConnectionId && String(config.hostResumeToken || '').length < MIN_RESUME_TOKEN_LENGTH) {
+    throw new TypeError('hostResumeToken must be a caller-generated token of at least 32 characters.');
+  }
+  const state = {
+    version: 1,
+    revision: 0,
+    phaseEpoch: 0,
+    sessionId: String(config.sessionId || 'session'),
+    roomCode: String(config.roomCode || ''),
+    protocolVersion: Number.isInteger(config.protocolVersion) ? config.protocolVersion : DEFAULTS.protocolVersion,
+    seed: config.seed ?? 'cube',
+    rules: clone(config.rules || {}),
+    phase: 'lobby',
+    started: false,
+    hostConnectionId: String(config.hostConnectionId || ''),
+    hostResumeToken: String(config.hostResumeToken || ''),
+    tick: 0,
+    prepStepAccumulator: 0,
+    deadlineTick: null,
+    seats: Array.from({ length: seats }, (_, index) => ({
+      seatId: 'seat-' + index,
+      connectionId: index === 0 && config.hostConnectionId ? String(config.hostConnectionId) : null,
+      resumeToken: index === 0 && config.hostConnectionId ? String(config.hostResumeToken || '') : null,
+      humanOwner: index === 0 && Boolean(config.hostConnectionId),
+      connected: index === 0 && Boolean(config.hostConnectionId),
+      controller: index === 0 && config.hostConnectionId ? 'human' : 'ai',
+      contestantId: null,
+      lastSequence: 0,
+      commands: [],
+      movementSequence: 0,
+      lastMovementTick: -1
+    })),
+    pendingIntents: {},
+    pendingMovements: {},
+    competitionState: null
+  };
+  return { state, events: [event('SessionCreated', { sessionId: state.sessionId, roomCode: state.roomCode })] };
+}
+
+function safePayload(type, payload = {}) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
+  if (type === 'intent') {
+    const source = payload.action && typeof payload.action === 'object' ? payload.action : payload;
+    const action = source.action;
+    if (typeof action === 'string' && ['claim', 'equip', 'buy', 'train', 'rest', 'steal-vehicle', 'engage'].includes(action)) {
+      const result = { type: 'preparation', action };
+      for (const key of ['resourceId', 'itemId', 'targetId']) if (typeof source[key] === 'string') result[key] = source[key];
+      return result;
+    }
+    if (['guard', 'skill', 'shoot', 'strike', 'read', 'reload', 'heal'].includes(source.type)) {
+      const result = { type: source.type };
+      for (const key of ['targetId', 'positionId', 'attackType', 'itemId']) if (typeof source[key] === 'string') result[key] = source[key];
+      return result;
+    }
+    return null;
+  }
+  if (type === 'reconnect') return typeof payload.resumeToken === 'string' ? { resumeToken: payload.resumeToken } : null;
+  if (type === 'join') {
+    if (typeof payload.roomCode !== 'string' || typeof payload.resumeToken !== 'string') return null;
+    return { roomCode: payload.roomCode, resumeToken: payload.resumeToken };
+  }
+  return {};
+}
+
+function normalizeRoomCode(value) { return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function safeMovement(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload) ||
+      !payload.direction || typeof payload.direction !== 'object' || Array.isArray(payload.direction)) return null;
+  const { x, z } = payload.direction;
+  if (!Number.isFinite(x) || !Number.isFinite(z) || Math.abs(x) > MAX_MOVEMENT_COMPONENT || Math.abs(z) > MAX_MOVEMENT_COMPONENT) return null;
+  const magnitude = Math.hypot(x, z);
+  if (magnitude > 1) return null;
+  return { direction: magnitude ? { x: x / magnitude, z: z / magnitude } : { x: 0, z: 0 } };
+}
+function receiveMovement(state, trustedConnectionId, envelope) {
+  const seat = state.seats.find(entry => entry.connectionId === trustedConnectionId && entry.connected && entry.controller === 'human');
+  if (!seat) return failure(state, 'Connection does not own a connected human seat.', 'OwnershipRejected');
+  if (!state.started || state.phase !== 'preparation') return failure(state, 'Movement is only valid during preparation.', 'MovementRejected');
+  if (!Number.isInteger(envelope.movementSequence) || envelope.movementSequence < 1 || envelope.movementSequence <= seat.movementSequence) {
+    return failure(state, 'Movement sequence is stale.', 'MovementSequenceRejected');
+  }
+  const payload = safeMovement(envelope.payload);
+  if (!payload) return failure(state, 'Movement direction is invalid or out of bounds.', 'MovementRejected');
+  if (seat.lastMovementTick === state.tick) return failure(state, 'Movement rate limit exceeded.', 'MovementRateRejected');
+  const next = clone(state);
+  const nextSeat = next.seats.find(entry => entry.seatId === seat.seatId);
+  nextSeat.movementSequence = envelope.movementSequence;
+  nextSeat.lastMovementTick = state.tick;
+  next.pendingMovements[seat.seatId] = { direction: payload.direction, expiresAtTick: state.tick + 1 };
+  return { state: next, events: [event('MovementQueued', { seatId: seat.seatId, movementSequence: envelope.movementSequence })] };
+}
+
+function receive(state, trustedConnectionId, untrustedEnvelope, dependencies) {
+  if (!state || !trustedConnectionId || !untrustedEnvelope || typeof untrustedEnvelope !== 'object') return failure(state, 'Invalid command envelope.');
+  const envelope = untrustedEnvelope;
+  if (envelope.protocolVersion !== state.protocolVersion) return failure(state, 'Protocol version mismatch.', 'ProtocolRejected');
+  if (envelope.type === 'movement') return receiveMovement(state, trustedConnectionId, envelope);
+  if (!Number.isInteger(envelope.sequence) || envelope.sequence < 1 || typeof envelope.commandId !== 'string' || !envelope.commandId ||
+      typeof envelope.type !== 'string') return failure(state, 'Command metadata is invalid.');
+
+  const next = clone(state);
+  let seat = findSeat(next, trustedConnectionId);
+  const fingerprint = stableStringify({ protocolVersion: envelope.protocolVersion, sequence: envelope.sequence, type: envelope.type,
+    payload: envelope.payload, expectedRevision: envelope.expectedRevision, expectedEpoch: envelope.expectedEpoch });
+  const priorCommand = seat?.commands.find(command => command.commandId === envelope.commandId);
+  if (priorCommand) {
+    if (priorCommand.fingerprint !== fingerprint) return failure(state, 'Command id was reused with a different request.', 'CommandIdConflict');
+    return { state, events: clone(priorCommand.events) };
+  }
+  if (seat && envelope.sequence <= seat.lastSequence) return failure(state, 'Command sequence is stale.', 'SequenceRejected');
+  if (['start', 'intent'].includes(envelope.type) && envelope.expectedEpoch !== state.phaseEpoch) {
+    return failure(state, 'Expected phase epoch is stale or missing.', 'PhaseEpochRejected');
+  }
+  const payload = safePayload(envelope.type, envelope.payload);
+  if (payload === null) return failure(state, 'Command payload is invalid.');
+  const events = [];
+
+  if (envelope.type === 'join') {
+    if (next.started) return failure(state, 'The session has already started.');
+    if (normalizeRoomCode(payload.roomCode) !== normalizeRoomCode(next.roomCode) || payload.resumeToken.length < MIN_RESUME_TOKEN_LENGTH) {
+      return failure(state, 'Room code or resume token is invalid.', 'JoinRejected');
+    }
+    if (!seat) seat = next.seats.find(entry => !entry.humanOwner);
+    if (!seat) return failure(state, 'The room is full.', 'JoinRejected');
+    if (seat.connectionId && seat.connectionId !== trustedConnectionId) return failure(state, 'The seat is unavailable.', 'JoinRejected');
+    seat.connectionId = String(trustedConnectionId);
+    seat.humanOwner = true;
+    seat.connected = true;
+    seat.controller = 'human';
+    if (!seat.resumeToken) seat.resumeToken = payload.resumeToken;
+    events.push(event('SeatAssigned', { seatId: seat.seatId, audienceConnectionId: trustedConnectionId, resumeToken: seat.resumeToken }));
+  } else if (envelope.type === 'reconnect') {
+    if (findSeat(next, trustedConnectionId)) return failure(state, 'Connection already owns a seat.', 'ReconnectRejected');
+    seat = next.seats.find(entry => entry.humanOwner && !entry.connected && entry.resumeToken === payload.resumeToken);
+    if (!seat) return failure(state, 'Resume token is invalid or the seat is connected.', 'ReconnectRejected');
+    seat.connectionId = String(trustedConnectionId);
+    seat.connected = true;
+    seat.controller = 'human';
+    seat.lastSequence = 0;
+    seat.commands = [];
+    seat.movementSequence = 0;
+    seat.lastMovementTick = -1;
+    delete next.pendingMovements[seat.seatId];
+    delete next.pendingIntents[seat.seatId];
+    if (seat.seatId === next.seats[0].seatId) next.hostConnectionId = String(trustedConnectionId);
+    events.push(event('SeatReconnected', { seatId: seat.seatId, audienceConnectionId: trustedConnectionId, resumeToken: seat.resumeToken }));
+  } else {
+    if (!seat || !seat.connected || seat.controller !== 'human') return failure(state, 'Connection does not own a connected human seat.', 'OwnershipRejected');
+    if (envelope.type === 'start') {
+      if (trustedConnectionId !== next.hostConnectionId) return failure(state, 'Only the host can start the session.', 'AuthorityRejected');
+      if (next.started) return failure(state, 'The session has already started.');
+      const { competition } = dependenciesOf(dependencies);
+      const created = competition.createCircuit(next.seed, next.rules);
+      next.competitionState = created.state;
+      const order = [...(created.state.tieOrder || created.state.contestants.map(person => person.id))];
+      const humanSeats = next.seats.filter(entry => entry.humanOwner && entry.connected);
+      const used = new Set();
+      for (const entry of humanSeats) {
+        entry.contestantId = order.find(id => !used.has(id));
+        used.add(entry.contestantId);
+        entry.controller = 'human';
+      }
+      for (const entry of next.seats.filter(entry => !entry.contestantId)) {
+        entry.contestantId = order.find(id => !used.has(id));
+        used.add(entry.contestantId);
+        entry.controller = 'ai';
+      }
+      for (const contestant of next.competitionState.contestants) {
+        const assigned = next.seats.find(entry => entry.contestantId === contestant.id);
+        contestant.isPlayer = assigned?.controller === 'human';
+      }
+      next.started = true;
+      next.phase = next.competitionState.phase;
+      next.phaseEpoch++;
+      next.deadlineTick = next.tick + DEFAULTS.tournamentDeadlineSteps;
+      events.push(event('CircuitCreated', { seed: next.competitionState.seed }), event('SessionStarted', { seed: next.competitionState.seed, phase: next.phase }));
+    } else if (envelope.type === 'disconnect') {
+      seat.controller = 'ai';
+      seat.connectionId = null;
+      seat.connected = false;
+      delete next.pendingIntents[seat.seatId];
+      delete next.pendingMovements[seat.seatId];
+      events.push(event('SeatDisconnected', { seatId: seat.seatId }));
+    } else if (envelope.type === 'leave') {
+      seat.controller = 'ai';
+      seat.connectionId = null;
+      seat.resumeToken = null;
+      seat.humanOwner = false;
+      seat.connected = false;
+      delete next.pendingIntents[seat.seatId];
+      delete next.pendingMovements[seat.seatId];
+      if (trustedConnectionId === next.hostConnectionId) next.hostConnectionId = '';
+      events.push(event('SeatReleased', { seatId: seat.seatId }));
+    } else if (envelope.type === 'intent') {
+      if (!next.started) return failure(state, 'The session has not started.');
+      if (seat.contestantId == null) return failure(state, 'Seat has no contestant assignment.');
+      if (next.phase === 'tournament' && next.pendingIntents[seat.seatId]) {
+        return failure(state, 'Your action for this round is already locked.', 'IntentRejected');
+      }
+      if (next.phase === 'preparation' && payload.type !== 'preparation') {
+        return failure(state, 'Combat intents are only valid during a tournament.');
+      }
+      if (next.phase === 'tournament' && !['guard', 'skill', 'shoot', 'strike', 'read', 'reload', 'heal'].includes(payload.type)) {
+        return failure(state, 'Preparation intents are only valid during preparation.');
+      }
+      next.pendingIntents[seat.seatId] = payload;
+      events.push(event('IntentQueued', { seatId: seat.seatId }));
+    } else return failure(state, 'Command type is unsupported.');
+  }
+
+  const touched = seat || findSeat(next, trustedConnectionId);
+  if (touched) {
+    if (envelope.type !== 'reconnect') touched.lastSequence = envelope.sequence;
+    next.revision = state.revision + 1;
+    touched.commands.push({ commandId: envelope.commandId, fingerprint, events: clone(events) });
+    if (touched.commands.length > DEFAULTS.commandHistory) touched.commands.shift();
+  }
+  return { state: next, events };
+}
+
+function snapshotFor(state, connectionId) {
+  if (!state) return null;
+  const ownSeat = findSeat(state, connectionId);
+  return {
+    version: state.version,
+    sessionId: state.sessionId,
+    roomCode: state.roomCode,
+    protocolVersion: state.protocolVersion,
+    revision: state.revision,
+    phase: state.phase,
+    started: state.started,
+    tick: state.tick,
+    deadlineTick: state.deadlineTick,
+    phaseEpoch: state.phaseEpoch,
+    seats: state.seats.map(seat => ({
+      seatId: seat.seatId,
+      connected: seat.connected,
+      controller: seat.controller,
+      contestantId: seat.contestantId,
+      isYou: seat.seatId === ownSeat?.seatId
+    })),
+    competitionState: state.competitionState ? clone(state.competitionState) : null
+  };
+}
+
+function applyPreparationStep(state, dependencies) {
+  const { competition, ai } = dependenciesOf(dependencies);
+  const domain = state.competitionState;
+  const humanIds = new Set(state.seats.filter(seat => seat.controller === 'human' && seat.connected).map(seat => seat.contestantId));
+  const aiActions = ai.planPreparationTick(domain, { includePlayer: true }).filter(action => !humanIds.has(action.contestantId));
+  const humanActions = [];
+  for (const seat of state.seats) {
+    if (!seat.contestantId || seat.controller !== 'human' || !seat.connected) continue;
+    const intent = state.pendingIntents[seat.seatId];
+    if (!intent) continue;
+    if (intent.type === 'preparation') humanActions.push({ ...intent, contestantId: seat.contestantId });
+  }
+  const actionsByContestant = new Map([...humanActions, ...aiActions].map(action => [action.contestantId, action]));
+  const tieOrder = state.competitionState.tieOrder || state.competitionState.contestants.map(person => person.id);
+  const offset = state.tick % Math.max(1, tieOrder.length);
+  const actionOrder = [...tieOrder.slice(offset), ...tieOrder.slice(0, offset)]
+    .map(contestantId => actionsByContestant.get(contestantId)).filter(Boolean);
+  const advanced = competition.advancePreparation(state.competitionState, 1, [actionOrder]);
+  state.competitionState = advanced.state;
+  state.phase = advanced.state.phase;
+  for (const seat of state.seats) {
+    const intent = state.pendingIntents[seat.seatId];
+    if (intent?.type === 'preparation') delete state.pendingIntents[seat.seatId];
+  }
+  const events = [...advanced.events];
+  if (state.competitionState.preparation.ticksRemaining === 0) {
+    const started = competition.beginTournament(state.competitionState);
+    state.competitionState = started.state;
+    state.phase = started.state.phase;
+    state.deadlineTick = state.tick + DEFAULTS.tournamentDeadlineSteps;
+    events.push(...started.events);
+  }
+  return events;
+}
+
+function resolveRound(state, dependencies) {
+  const { competition, ai } = dependenciesOf(dependencies);
+  const supplied = {};
+  const excluded = [];
+  for (const seat of state.seats) {
+    if (!seat.contestantId) continue;
+    const intent = state.pendingIntents[seat.seatId];
+    if (seat.controller === 'human' && seat.connected && intent && intent.type !== 'preparation') {
+      supplied[seat.contestantId] = intent;
+      excluded.push(seat.contestantId);
+    }
+  }
+  const actions = { ...ai.planTournamentActions(state.competitionState, excluded), ...supplied };
+  const result = competition.resolveTournament(state.competitionState, actions);
+  state.competitionState = result.state;
+  state.phase = result.state.phase;
+  state.pendingIntents = {};
+  state.deadlineTick = state.phase === 'tournament' ? state.tick + DEFAULTS.tournamentDeadlineSteps : null;
+  return result.events;
+}
+
+function advance(state, trustedHostConnectionId, authoritativeTick, dependencies) {
+  if (!state || !Number.isInteger(authoritativeTick) || authoritativeTick <= state.tick) return failure(state, 'Authoritative tick must increase.', 'TickRejected');
+  const hostSeat = state.seats.find(seat => seat.connectionId === trustedHostConnectionId && seat.connected);
+  if (trustedHostConnectionId !== state.hostConnectionId || !hostSeat) return failure(state, 'Only the current connected host may advance the session.', 'AuthorityRejected');
+  const next = clone(state);
+  const events = [];
+  for (let tick = state.tick + 1; tick <= authoritativeTick; tick++) {
+    const phaseBefore = next.phase;
+    const roundBefore = next.competitionState?.tournamentState?.round ?? null;
+    next.tick = tick;
+    next.revision++;
+    if (!next.started) continue;
+    if (next.phase === 'preparation') {
+      const { competition } = dependenciesOf(dependencies);
+      for (const seat of next.seats) {
+        const movement = next.pendingMovements[seat.seatId];
+        if (!movement) continue;
+        delete next.pendingMovements[seat.seatId];
+        if (movement.expiresAtTick < tick || seat.controller !== 'human' || !seat.connected) continue;
+        const contestant = contestantFor(next, seat);
+        if (!contestant) continue;
+        const vehicle = next.competitionState.resources.find(resource => resource.id === contestant.inventory.vehicleId && resource.stolenBy === contestant.id);
+        const speed = vehicle ? Math.max(next.competitionState.rules.vehicleSpeed, vehicle.speed) : next.competitionState.rules.walkSpeed;
+        const destination = {
+          x: contestant.location.x + movement.direction.x * speed * DEFAULTS.stepMs / 1000,
+          z: contestant.location.z + movement.direction.z * speed * DEFAULTS.stepMs / 1000
+        };
+        const moved = competition.moveContestant(next.competitionState, seat.contestantId, destination, DEFAULTS.stepMs / 1000);
+        next.competitionState = moved.state;
+        events.push(...moved.events);
+      }
+      next.prepStepAccumulator++;
+      if (next.prepStepAccumulator >= DEFAULTS.prepStepsPerSecond) {
+        next.prepStepAccumulator = 0;
+        events.push(...applyPreparationStep(next, dependencies));
+      }
+    } else if (next.phase === 'tournament') {
+      const requiredHumans = next.seats.filter(seat => seat.controller === 'human' && seat.connected &&
+        next.competitionState.tournamentState?.squads.some(squad => squad.contestantId === seat.contestantId && squad.status === 'active'));
+      const allActed = requiredHumans.every(seat => {
+        const intent = next.pendingIntents[seat.seatId];
+        return intent && !['move', 'preparation'].includes(intent.type);
+      });
+      if (allActed || tick >= next.deadlineTick) events.push(...resolveRound(next, dependencies));
+    }
+    const roundAfter = next.competitionState?.tournamentState?.round ?? null;
+    if (next.phase !== phaseBefore || roundAfter !== roundBefore) next.phaseEpoch++;
+  }
+  return { state: next, events };
+}
+
+return Object.freeze({ createSession, receive, advance, snapshotFor });
+});
+
+</script>
+<script>
+(function () {
 'use strict';
+
+const PROTOCOL_LABEL = 'protocol';
+const MOVEMENT_LABEL = 'movement';
+const DEFAULT_MAX_MOVEMENT_BYTES = 2048;
+
+function normalizedRoomCode(roomCode) {
+  const normalized = String(roomCode ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!normalized) throw new TypeError('roomCode must contain at least one letter or number');
+  return normalized;
+}
+
+function byteLength(value) {
+  if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(value).byteLength;
+  return Buffer.byteLength(value, 'utf8');
+}
+
+function createLocalTransportHub() {
+  return { rooms: new Map(), nextPeerNumber: 1 };
+}
+
+function createLocalTransport(options = {}) {
+  const {
+    hub,
+    roomCode,
+    role,
+    peerId: requestedPeerId,
+    onConnection = () => {},
+    onReady = () => {},
+    onProtocol = () => {},
+    onMovement = () => {},
+    onClose = () => {},
+    onChannelClose = () => {},
+    onSignalingDisconnect = () => {},
+    onReconnect = () => {},
+    onError = () => {},
+    maxMovementBytes = DEFAULT_MAX_MOVEMENT_BYTES,
+    maxMovementHz = 30,
+    now = () => Date.now()
+  } = options;
+
+  if (!hub || !(hub.rooms instanceof Map) || !Number.isSafeInteger(hub.nextPeerNumber)) throw new TypeError('hub must be created by createLocalTransportHub');
+  if (role !== 'host' && role !== 'guest') throw new TypeError("role must be 'host' or 'guest'");
+  const room = normalizedRoomCode(roomCode);
+  if (!Number.isSafeInteger(maxMovementBytes) || maxMovementBytes < 1) throw new TypeError('maxMovementBytes must be a positive integer');
+  if (typeof maxMovementHz !== 'number' || !Number.isFinite(maxMovementHz) || maxMovementHz <= 0) throw new TypeError('maxMovementHz must be a positive number');
+  if (typeof now !== 'function') throw new TypeError('now must be a function');
+  if (requestedPeerId !== undefined && (typeof requestedPeerId !== 'string' || !requestedPeerId)) throw new TypeError('peerId must be a non-empty string');
+
+  const id = requestedPeerId || (role === 'host' ? `cube-room-${room}` : `local-peer-${hub.nextPeerNumber++}`);
+  const connections = new Map();
+  const lastMovementSentAt = new Map();
+  const announcedPeers = new Set();
+  let listening = false;
+  let connected = false;
+  let reconnectPending = false;
+  const endpoint = {
+    id,
+    closed: false,
+    connections,
+    lastMovementSentAt,
+    getChannels(peer) {
+      let channels = connections.get(peer);
+      if (!channels) connections.set(peer, channels = new Map());
+      return channels;
+    },
+    onProtocol,
+    onMovement,
+    announce(peer, channel) {
+      if (!announcedPeers.has(peer)) {
+        announcedPeers.add(peer);
+        onConnection(peer, channel);
+      }
+    },
+    removeChannel(peer, label, channel, reason = 'channels-closed') {
+      const channels = connections.get(peer);
+      if (!channels || channels.get(label) !== channel) return;
+      channels.delete(label);
+      lastMovementSentAt.delete(peer);
+      onChannelClose(peer, channel);
+      if (channels.size === 0) {
+        connections.delete(peer);
+        announcedPeers.delete(peer);
+        if (role === 'guest') {
+          connected = false;
+          if (channel.remote?.owner.closed) onSignalingDisconnect(peer, channel.remote.owner);
+        }
+        onClose(peer, channel, reason);
+      }
+    }
+  };
+
+  function getChannels(peer) {
+    let channels = connections.get(peer);
+    if (!channels) connections.set(peer, channels = new Map());
+    return channels;
+  }
+
+  function makeChannelPair(other) {
+    const ownProtocol = makeChannel(endpoint, other, PROTOCOL_LABEL);
+    const ownMovement = makeChannel(endpoint, other, MOVEMENT_LABEL);
+    const otherProtocol = makeChannel(other, endpoint, PROTOCOL_LABEL);
+    const otherMovement = makeChannel(other, endpoint, MOVEMENT_LABEL);
+    ownProtocol.remote = otherProtocol;
+    ownMovement.remote = otherMovement;
+    otherProtocol.remote = ownProtocol;
+    otherMovement.remote = ownMovement;
+    getChannels(other.id).set(PROTOCOL_LABEL, ownProtocol);
+    getChannels(other.id).set(MOVEMENT_LABEL, ownMovement);
+    other.getChannels(id).set(PROTOCOL_LABEL, otherProtocol);
+    other.getChannels(id).set(MOVEMENT_LABEL, otherMovement);
+    ownProtocol.open = ownMovement.open = otherProtocol.open = otherMovement.open = true;
+    endpoint.announce(other.id, ownProtocol);
+    other.announce(id, otherProtocol);
+  }
+
+  function makeChannel(owner, remote, label) {
+    const channel = {
+      owner,
+      peer: remote.id,
+      label,
+      open: false,
+      remote: null,
+      send(payload) {
+        if (!channel.open || !channel.remote?.open) return false;
+        const recipientChannel = remote.connections.get(owner.id)?.get(label);
+        if (label === MOVEMENT_LABEL) remote.onMovement(payload, owner.id, recipientChannel);
+        else remote.onProtocol(payload, owner.id, recipientChannel);
+        return true;
+      },
+      close() {
+        closeChannelPair(channel);
+      }
+    };
+    return channel;
+  }
+
+  function closeChannelPair(channel) {
+    if (!channel.open) return;
+    const remote = channel.remote;
+    channel.open = false;
+    if (remote) remote.open = false;
+    channel.owner.removeChannel(channel.peer, channel.label, channel);
+    if (remote) remote.owner.removeChannel(remote.peer, remote.label, remote);
+  }
+
+  function listen() {
+    if (role !== 'host') throw new Error('Only a host can listen');
+    const current = hub.rooms.get(room);
+    if (current && current !== endpoint && !current.closed) throw new Error('A host is already listening for this room code');
+    endpoint.closed = false;
+    if (listening) return transport;
+    listening = true;
+    hub.rooms.set(room, endpoint);
+    onReady(id, transport);
+    if (reconnectPending) {
+      reconnectPending = false;
+      onReconnect(id, transport);
+    }
+    return transport;
+  }
+
+  function connect() {
+    if (role !== 'guest') throw new Error('Only a guest can connect');
+    if (connected) return transport;
+    endpoint.closed = false;
+    const host = hub.rooms.get(room);
+    if (!host || host.closed) {
+      onSignalingDisconnect(host?.id || `cube-room-${room}`, host || null);
+      return transport;
+    }
+    connected = true;
+    makeChannelPair(host);
+    onReady(id, transport);
+    if (reconnectPending) {
+      reconnectPending = false;
+      onReconnect(id, transport);
+    }
+    return transport;
+  }
+
+  function send(peer, label, payload) {
+    const channel = connections.get(peer)?.get(label);
+    if (!channel?.open) return false;
+    let serialized;
+    try {
+      serialized = JSON.stringify(payload);
+    } catch (error) {
+      throw new TypeError(`payload must be JSON serializable: ${error.message}`);
+    }
+    if (typeof serialized !== 'string') throw new TypeError('payload must be JSON serializable');
+    if (label === MOVEMENT_LABEL) {
+      if (byteLength(serialized) > maxMovementBytes) return false;
+      const currentAt = now();
+      const previousAt = lastMovementSentAt.get(peer);
+      if (previousAt !== undefined && currentAt - previousAt < 1000 / maxMovementHz) return false;
+      lastMovementSentAt.set(peer, currentAt);
+    }
+    return channel.send(payload);
+  }
+
+  function close() {
+    endpoint.closed = true;
+    for (const channels of [...connections.values()]) {
+      for (const channel of [...channels.values()]) channel.close();
+    }
+    if (role === 'host') {
+      if (hub.rooms.get(room) === endpoint) hub.rooms.delete(room);
+      listening = false;
+    } else connected = false;
+    lastMovementSentAt.clear();
+  }
+
+  function reconnect() {
+    reconnectPending = true;
+    if (role === 'host') return listen();
+    close();
+    reconnectPending = true;
+    return connect();
+  }
+
+  const transport = {
+    roomId: `cube-room-${room}`,
+    role,
+    listen,
+    connect,
+    sendProtocol(peer, payload) { return send(peer, PROTOCOL_LABEL, payload); },
+    sendMovement(peer, payload) { return send(peer, MOVEMENT_LABEL, payload); },
+    close,
+    reconnect,
+    get peerId() { return id; },
+    get peer() { return endpoint; }
+  };
+  return transport;
+}
+
+const CubeLocalTransport = { createLocalTransportHub, createLocalTransport };
+
+if (typeof globalThis !== 'undefined') globalThis.CubeLocalTransport = CubeLocalTransport;
+if (typeof module === 'object' && module.exports) module.exports = CubeLocalTransport;
+
+})();
+</script>
+<script>
+(function () {
+'use strict';
+
+const PROTOCOL_LABEL = 'protocol';
+const MOVEMENT_LABEL = 'movement';
+const DEFAULT_MAX_MOVEMENT_BYTES = 2048;
+const DEFAULT_MAX_MOVEMENT_BUFFERED_BYTES = 8192;
+
+function roomPeerId(roomCode) {
+  const normalized = String(roomCode ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!normalized) throw new TypeError('roomCode must contain at least one letter or number');
+  return `cube-room-${normalized}`;
+}
+
+function byteLength(value) {
+  if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(value).byteLength;
+  return Buffer.byteLength(value, 'utf8');
+}
+
+function createPeerJSTransport(options = {}) {
+  const {
+    Peer,
+    roomCode,
+    role,
+    onConnection = () => {},
+    onReady = () => {},
+    onProtocol = () => {},
+    onMovement = () => {},
+    onClose = () => {},
+    onChannelClose = () => {},
+    onSignalingDisconnect = () => {},
+    onReconnect = () => {},
+    onError = () => {},
+    maxMovementBytes = DEFAULT_MAX_MOVEMENT_BYTES,
+    maxMovementBufferedBytes = DEFAULT_MAX_MOVEMENT_BUFFERED_BYTES,
+    maxMovementHz = 30,
+    now = () => Date.now()
+  } = options;
+  if (typeof Peer !== 'function') throw new TypeError('Peer must be a PeerJS constructor');
+  if (role !== 'host' && role !== 'guest') throw new TypeError("role must be 'host' or 'guest'");
+  const roomId = roomPeerId(roomCode);
+  if (!Number.isSafeInteger(maxMovementBytes) || maxMovementBytes < 1) throw new TypeError('maxMovementBytes must be a positive integer');
+  if (!Number.isSafeInteger(maxMovementBufferedBytes) || maxMovementBufferedBytes < 1) throw new TypeError('maxMovementBufferedBytes must be a positive integer');
+  if (typeof maxMovementHz !== 'number' || !Number.isFinite(maxMovementHz) || maxMovementHz <= 0) throw new TypeError('maxMovementHz must be a positive number');
+  if (typeof now !== 'function') throw new TypeError('now must be a function');
+
+  let peer = null;
+  let reconnectPending = false;
+  const connections = new Map();
+  const announcedPeers = new Set();
+  const lastMovementSentAt = new Map();
+
+  function connectionMap(peerId) {
+    let byLabel = connections.get(peerId);
+    if (!byLabel) {
+      byLabel = new Map();
+      connections.set(peerId, byLabel);
+    }
+    return byLabel;
+  }
+
+  function emitConnection(connection) {
+    const peerId = connection.peer;
+    if (typeof peerId !== 'string' || !peerId) return;
+    connectionMap(peerId).set(connection.label, connection);
+    if (connection.label === PROTOCOL_LABEL && !announcedPeers.has(peerId)) {
+      announcedPeers.add(peerId);
+      onConnection(peerId, connection);
+    }
+  }
+
+  function bindConnection(connection) {
+    connection.on('open', () => emitConnection(connection));
+    connection.on('data', payload => {
+      if (connection.label === MOVEMENT_LABEL) onMovement(payload, connection.peer, connection);
+      else if (connection.label === PROTOCOL_LABEL) onProtocol(payload, connection.peer, connection);
+    });
+    connection.on('close', () => {
+      const byLabel = connections.get(connection.peer);
+      if (byLabel?.get(connection.label) === connection) byLabel.delete(connection.label);
+      if (connection.label === PROTOCOL_LABEL) announcedPeers.delete(connection.peer);
+      onChannelClose(connection.peer, connection);
+      if (byLabel && byLabel.size === 0) {
+        connections.delete(connection.peer);
+        announcedPeers.delete(connection.peer);
+        lastMovementSentAt.delete(connection.peer);
+        onClose(connection.peer, connection, 'channels-closed');
+      }
+    });
+    connection.on('error', error => onError(error));
+    if (connection.open) emitConnection(connection);
+  }
+
+  function createPeer() {
+    const instance = role === 'host' ? new Peer(roomId) : new Peer();
+    peer = instance;
+    instance.on('connection', bindConnection);
+    instance.on('open', id => {
+      onReady(id, instance);
+      if (reconnectPending) {
+        reconnectPending = false;
+        onReconnect(id, instance);
+      }
+    });
+    instance.on('close', () => onClose(instance.id, instance, 'peer-closed'));
+    instance.on('disconnected', () => onSignalingDisconnect(instance.id, instance));
+    instance.on('error', error => onError(error));
+    return instance;
+  }
+
+  function openConnection(peerId, label) {
+    const connection = peer.connect(peerId, {
+      label,
+      reliable: label === PROTOCOL_LABEL
+    });
+    bindConnection(connection);
+    return connection;
+  }
+
+  function listen() {
+    if (role !== 'host') throw new Error('Only a host can listen');
+    if (!peer) createPeer();
+    return peer;
+  }
+
+  function connect() {
+    if (role !== 'guest') throw new Error('Only a guest can connect');
+    if (!peer) createPeer();
+    openConnection(roomId, PROTOCOL_LABEL);
+    openConnection(roomId, MOVEMENT_LABEL);
+    return peer;
+  }
+
+  function send(peerId, label, payload) {
+    const channel = connections.get(peerId)?.get(label);
+    if (!channel || !channel.open) return false;
+    let serialized;
+    try {
+      serialized = JSON.stringify(payload);
+    } catch (error) {
+      throw new TypeError(`payload must be JSON serializable: ${error.message}`);
+    }
+    if (typeof serialized !== 'string') throw new TypeError('payload must be JSON serializable');
+    if (label === MOVEMENT_LABEL) {
+      const size = byteLength(serialized);
+      if (size > maxMovementBytes) return false;
+      if ((channel.dataChannel?.bufferedAmount ?? 0) + size > maxMovementBufferedBytes) return false;
+      const previousAt = lastMovementSentAt.get(peerId);
+      const currentAt = now();
+      if (previousAt !== undefined && currentAt - previousAt < 1000 / maxMovementHz) return false;
+      lastMovementSentAt.set(peerId, currentAt);
+    }
+    channel.send(payload);
+    return true;
+  }
+
+  function close() {
+    for (const channels of connections.values()) {
+      for (const connection of channels.values()) connection.close();
+    }
+    connections.clear();
+    lastMovementSentAt.clear();
+    if (peer && !peer.destroyed) peer.destroy();
+    peer = null;
+  }
+
+  function reconnect() {
+    reconnectPending = true;
+    if (!peer) {
+      const instance = createPeer();
+      if (role === 'host') return instance;
+      openConnection(roomId, PROTOCOL_LABEL);
+      openConnection(roomId, MOVEMENT_LABEL);
+      return instance;
+    }
+    if (peer.disconnected && typeof peer.reconnect === 'function') {
+      peer.reconnect();
+    } else if (peer.disconnected || typeof peer.reconnect !== 'function') {
+      const previous = peer;
+      previous.destroy?.();
+      peer = null;
+      const instance = createPeer();
+      if (role === 'guest') {
+        openConnection(roomId, PROTOCOL_LABEL);
+        openConnection(roomId, MOVEMENT_LABEL);
+      }
+      return instance;
+    }
+    return peer;
+  }
+
+  return {
+    roomId,
+    role,
+    listen,
+    connect,
+    sendProtocol(peerId, payload) { return send(peerId, PROTOCOL_LABEL, payload); },
+    sendMovement(peerId, payload) { return send(peerId, MOVEMENT_LABEL, payload); },
+    close,
+    reconnect,
+    get peer() { return peer; }
+  };
+}
+
+createPeerJSTransport.roomPeerId = roomPeerId;
+createPeerJSTransport.PROTOCOL_LABEL = PROTOCOL_LABEL;
+createPeerJSTransport.MOVEMENT_LABEL = MOVEMENT_LABEL;
+
+if (typeof module === 'object' && module.exports) module.exports = createPeerJSTransport;
+if (typeof globalThis !== 'undefined') globalThis.CubePeerJSTransport = createPeerJSTransport;
+
+})();
+</script>
+<script>
+'use strict';
+function createRoomHandshakePump({ send, makeEnvelope, onTimeout = () => {}, intervalMs = 200,
+  maxAttempts = 60, timeoutMs = 15000,
+  setInterval: setRepeating = globalThis.setInterval, clearInterval: clearRepeating = globalThis.clearInterval,
+  setTimeout: setOnce = globalThis.setTimeout, clearTimeout: clearOnce = globalThis.clearTimeout } = {}) {
+  if (typeof send !== 'function' || typeof makeEnvelope !== 'function') throw new TypeError('send and makeEnvelope callbacks are required');
+  let timer = null, timeout = null, attempts = 0, active = false, sent = false;
+  function stop() {
+    if (timer !== null) clearRepeating(timer);
+    if (timeout !== null) clearOnce(timeout);
+    timer = null; timeout = null; active = false;
+  }
+  function fail() {
+    if (!active) return;
+    const count = attempts;
+    stop(); onTimeout(count, sent);
+  }
+  function tick() {
+    if (!active || sent) return;
+    attempts++;
+    if (send(makeEnvelope())) {
+      sent = true;
+      if (timer !== null) clearRepeating(timer);
+      timer = null;
+      return;
+    }
+    if (attempts >= maxAttempts) fail();
+  }
+  return {
+    start() {
+      if (active) return;
+      attempts = 0; sent = false; active = true;
+      timer = setRepeating(tick, intervalMs);
+      timeout = setOnce(fail, timeoutMs);
+    },
+    stop,
+    ack: stop,
+    get active() { return active; },
+    get attempts() { return attempts; },
+    get sent() { return sent; }
+  };
+}
+if (typeof module === 'object' && module.exports) module.exports = { createRoomHandshakePump };
+else {
 (() => {
 const T = THREE, $ = id => document.getElementById(id);
 const TAU = Math.PI * 2;
@@ -2292,6 +3289,9 @@ let useTouch = touchDevice, lookPointer = null, brake = false, sprint = false;
 let mode = 'menu', paused = false, selectedLead = 0, player, run, battle, taxi, patrol, friend, prepDraft;
 let actors = [], vehicles = [], props = [], effectsInScene = [], resourceMarkers = [];
 let competitionState = null, playerContestantId = null, prepFraction = 0;
+let room = null, roomSdkPromise = null, roomStarting = false;
+const ROOM_PROTOCOL_VERSION = 1;
+const ROOM_MOVEMENT_INTERVAL = .1;
 const contestantActors = new Map(), companionActors = new Map();
 const devMode = new URLSearchParams(location.search).get('dev') === '1';
 let devPanelHidden = false;
@@ -2397,15 +3397,427 @@ function randomRunSeed() {
   crypto.getRandomValues(value);
   return value[0] || 1;
 }
-function startRun(seed, devEnter = false) {
+function randomRoomCode() {
+  const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const bytes = new Uint8Array(8); crypto.getRandomValues(bytes);
+  return Array.from(bytes, byte => alphabet[byte % alphabet.length]).join('');
+}
+function randomResumeToken() {
+  const bytes = new Uint8Array(32); crypto.getRandomValues(bytes);
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+function ensurePeerJS() {
+  if (window.Peer) return Promise.resolve(window.Peer);
+  if (roomSdkPromise) return roomSdkPromise;
+  roomSdkPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    const timeout = setTimeout(() => reject(new Error('PeerJS is taking too long to load. Check your connection and try again.')), 15000);
+    script.src = 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js';
+    script.async = true;
+    script.onload = () => { clearTimeout(timeout); window.Peer ? resolve(window.Peer) : reject(new Error('PeerJS did not load.')); };
+    script.onerror = () => { clearTimeout(timeout); reject(new Error('Could not load PeerJS. Check your connection and try again.')); };
+    document.head.append(script);
+  });
+  return roomSdkPromise;
+}
+function roomCodeFromLocation() { return new URLSearchParams(location.search).get('room')?.toUpperCase().replace(/[^A-Z0-9]/g, '') || ''; }
+function persistRoomLink(code) {
+  const url = new URL(location.href); url.searchParams.set('room', code);
+  history.replaceState(null, '', url);
+}
+function roomStatus(message, connection = null) {
+  $('roomStatus').textContent = message;
+  if (connection) $('roomConnectionStatus').textContent = connection;
+}
+function renderRoomLobby() {
+  if (!room) return;
+  $('roomCode').textContent = room.code;
+  $('roomCopyCodeBtn').textContent = 'Copy invite';
+  $('roomCopyCodeBtn').disabled = false;
+  const seats = room.session?.seats || room.snapshot?.seats || [];
+  const count = seats.filter(seat => seat.controller === 'human' && seat.connected).length;
+  $('roomPlayersLabel').textContent = !seats.length && room.role === 'guest'
+    ? 'Players · waiting for host' : 'Players · ' + count + '/4';
+  for (let index = 0; index < 4; index++) {
+    const seat = seats[index];
+    const n = index + 1;
+    if (!seat) {
+      $('roomSlot' + n + 'Name').textContent = room.connectionFailed
+        ? (index === 0 ? 'Host not reached' : 'Roster unavailable')
+        : (index === 0 ? 'Waiting for host' : 'Waiting for room roster');
+      $('roomSlot' + n + 'Role').textContent = 'No room confirmation yet';
+      $('roomSlot' + n + 'State').textContent = room.connectionFailed ? 'Offline' : 'Connecting';
+      $('roomSlot' + n + 'Contestant').textContent = 'Not assigned';
+      $('roomSlot' + n + 'Controller').textContent = 'Pending';
+      continue;
+    }
+    const human = seat.controller === 'human' && seat.connected;
+    const assigned = seat.contestantId && (room.snapshot?.competitionState?.contestants || room.session?.competitionState?.contestants || [])
+      .find(person => person.id === seat.contestantId);
+    $('roomSlot' + n + 'Name').textContent = human ? (seat.isYou ? 'You' : index === 0 ? 'Host' : 'Guest ' + (index)) : 'AI contestant';
+    $('roomSlot' + n + 'Role').textContent = index === 0 ? 'Room host' : human ? 'Human player' : 'AI fills open seat';
+    $('roomSlot' + n + 'State').textContent = human ? 'Here' : seat.humanOwner ? 'Reconnecting' : 'AI';
+    $('roomSlot' + n + 'Contestant').textContent = assigned?.lead ? assigned.lead[0].toUpperCase() + assigned.lead.slice(1) : room.snapshot?.started ? 'Assigned at start' : 'Random at start';
+    $('roomSlot' + n + 'Controller').textContent = human ? 'Human' : 'AI';
+  }
+  $('roomLeaveBtn').textContent = room.role === 'guest' && room.connectionFailed ? 'Retry connection' : 'Leave room';
+  $('roomStartBtn').disabled = room.role !== 'host' || room.snapshot?.started === true || room.session?.started === true;
+  $('roomStartBtn').textContent = room.snapshot?.started || room.session?.started ? 'Match in progress' : 'Start Match';
+}
+function failGuestRoomConnection(sent) {
+  if (!room || room.role !== 'guest' || room.snapshot || room.connectionFailed) return;
+  room.connectionFailed = true;
+  clearTimeout(room.connectionTimer); room.connectionTimer = null;
+  room.handshakePump?.stop();
+  const message = sent
+    ? 'No room confirmation arrived. Check the code and that the host is still in the room, then retry.'
+    : 'Could not open the room command channel. Check the code and network, then retry.';
+  roomStatus(message, 'Connection timed out');
+  if (!run) { mode = 'roomLobby'; updateVisibility(); }
+  renderRoomLobby();
+}
+function armGuestRoomDeadline() {
+  if (!room || room.role !== 'guest') return;
+  clearTimeout(room.connectionTimer);
+  room.connectionTimer = setTimeout(() => failGuestRoomConnection(Boolean(room.handshakePump?.sent)), 20000);
+}
+function startGuestHandshake(peerId, type, payload) {
+  if (!room || room.role !== 'guest') return;
+  room.handshakePump?.stop();
+  room.joinSent = false; room.connectionFailed = false;
+  roomStatus('Requesting the room roster…', 'Connecting');
+  renderRoomLobby();
+  const activeRoom = room;
+  room.handshakePump = createRoomHandshakePump({
+    send: envelope => {
+      const sent = activeRoom.transport.sendProtocol(peerId, envelope);
+      if (sent) activeRoom.joinSent = true;
+      return sent;
+    },
+    makeEnvelope: () => room === activeRoom ? roomEnvelope(type, payload) : {},
+    onTimeout: (_attempts, sent) => failGuestRoomConnection(sent),
+    intervalMs: 200,
+    maxAttempts: 60,
+    timeoutMs: 15000
+  });
+  room.handshakePump.start();
+}
+function retryGuestRoom() {
+  if (!room || room.role !== 'guest') return;
+  room.handshakePump?.stop();
+  room.connectionFailed = false; room.snapshot = null; room.joinSent = false; room.peerId = ''; room.reconnectAttempts = 0;
+  armGuestRoomDeadline();
+  room.remoteTargets = new Map(); room.ignoreClose = true;
+  mode = 'roomLobby'; updateVisibility(); renderRoomLobby();
+  roomStatus('Retrying the host connection…', 'Connecting');
+  room.transport.close();
+  room.transport.connect();
+  setTimeout(() => { if (room) room.ignoreClose = false; }, 1000);
+}
+function roomEnvelope(type, payload = {}) {
+  return { protocolVersion: ROOM_PROTOCOL_VERSION, sequence: ++room.sequence,
+    commandId: 'c-' + room.sequence + '-' + randomResumeToken().slice(0, 12), type, payload,
+    expectedEpoch: room.session?.phaseEpoch ?? room.snapshot?.phaseEpoch ?? 0 };
+}
+function emitRoomState(events = [], reliable = true) {
+  if (!room || room.role !== 'host' || !room.session) return;
+  room.snapshot = CubeRoomSession.snapshotFor(room.session, room.peerId);
+  renderRoomLobby();
+  if (room.snapshot.started) applyRoomSnapshot({ snapshot: room.snapshot, events });
+  if (!reliable) return;
+  for (const peerId of room.peers) {
+    const snapshot = CubeRoomSession.snapshotFor(room.session, peerId);
+    const privateEvents = events.filter(event => !event.audienceConnectionId || event.audienceConnectionId === peerId);
+    room.transport.sendProtocol(peerId, { kind: 'snapshot', snapshot, events: privateEvents });
+  }
+}
+function roomMovementSnapshot() {
+  if (!room || room.role !== 'host' || !room.session?.started || room.session.phase !== 'preparation' || !room.session.competitionState) return;
+  const positions = room.session.competitionState.contestants.map(person => ({ id: person.id, x: person.location.x, z: person.location.z,
+    vehicleId: person.inventory.vehicleId || null }));
+  for (const peerId of room.peers) room.transport.sendMovement(peerId, { kind: 'positions', tick: room.session.tick, positions });
+}
+function sendRoomIntent(payload) {
+  if (!room?.snapshot?.started && !room?.session?.started) return false;
+  if (payload?.action === 'steal-vehicle') room.boardOnClaim = payload.resourceId;
+  const envelope = roomEnvelope('intent', payload);
+  if (room.role === 'host') {
+    const result = CubeRoomSession.receive(room.session, room.peerId, envelope);
+    room.session = result.state; emitRoomState(result.events, false);
+    if (result.events[0]?.type?.endsWith('Rejected')) { say(result.events[0].reason); return false; }
+  } else if (!room.transport.sendProtocol(room.hostId, envelope)) {
+    say('Room connection paused. Your command is not submitted.'); return false;
+  }
+  return true;
+}
+function processHostMessage(connectionId, message) {
+  if (!room || room.role !== 'host') return;
+  let result;
+  if (message?.kind === 'protocol' && message.envelope) message = message.envelope;
+  if (message?.type === 'snapshot') return;
+  result = CubeRoomSession.receive(room.session, connectionId, message);
+  room.session = result.state;
+  emitRoomState(result.events, true);
+  const rejected = result.events.find(event => /Rejected$/.test(event.type));
+  if (rejected) room.transport.sendProtocol(connectionId, { kind: 'rejected', events: result.events });
+}
+function handleRoomClose(connectionId) {
+  if (!room || room.role !== 'host' || !room.session) return;
+  const seat = room.session.seats.find(entry => entry.connectionId === connectionId && entry.connected);
+  if (!seat) return;
+  room.peers.delete(connectionId);
+  const result = CubeRoomSession.receive(room.session, connectionId, roomEnvelopeForSeat(seat, 'disconnect'));
+  room.session = result.state; emitRoomState(result.events, true);
+}
+function roomEnvelopeForSeat(seat, type) {
+  return { protocolVersion: ROOM_PROTOCOL_VERSION, sequence: seat.lastSequence + 1,
+    commandId: 'disconnect-' + seat.seatId + '-' + room.session.tick, type, payload: {} };
+}
+function applyRoomSnapshot(packet) {
+  if (!room || !packet?.snapshot) return;
+  const previousPhase = room.appliedPhase;
+  room.snapshot = packet.snapshot;
+  room.lastEvents = packet.events || [];
+  room.reconnectAttempts = 0;
+  if (room.role === 'guest') {
+    room.handshakePump?.ack();
+    clearTimeout(room.connectionTimer); room.connectionTimer = null;
+    const rejection = (packet.events || []).find(event => /Rejected$/.test(event.type));
+    room.connectionFailed = Boolean(rejection && ['JoinRejected', 'ReconnectRejected', 'ProtocolRejected'].includes(rejection.type));
+    room.joinSent = true;
+    roomStatus(rejection?.reason || 'Room roster received from host.', rejection ? 'Room responded' : 'Connected');
+  }
+  const ownSeat = room.snapshot.seats.find(seat => seat.isYou);
+  if (room.role === 'guest' && packet.events) {
+    const assignment = packet.events.find(event => event.type === 'SeatAssigned' || event.type === 'SeatReconnected');
+    if (assignment?.resumeToken) {
+      room.resumeToken = assignment.resumeToken;
+      try { sessionStorage.setItem('cube-room-resume-' + room.code, room.resumeToken); } catch {}
+    }
+  }
+  if (!room.snapshot.started) { renderRoomLobby(); return; }
+  if (!ownSeat?.contestantId) return;
+  const nextState = room.snapshot.competitionState;
+  if (!nextState) return;
+  if (!run) {
+    room.startTick = room.snapshot.tick;
+    startRun(null, true, { competitionState: nextState, contestantId: ownSeat.contestantId });
+    room.appliedPhase = nextState.phase;
+    roomStatus('Match started. You control ' + nextState.contestants.find(person => person.id === ownSeat.contestantId)?.lead + '.', 'Connected');
+    return;
+  }
+  const wasPhase = competitionState?.phase || previousPhase;
+  competitionState = nextState;
+  playerContestantId = ownSeat.contestantId;
+  if (run && Number.isFinite(room.startTick)) run.time = Math.max(0, (room.snapshot.tick - room.startTick) / 10);
+  const rejection = (packet.events || []).find(event => /Rejected$/.test(event.type));
+  if (rejection) {
+    say(rejection.reason);
+    if (battle?.domain) { battle.resolving = false; battle.resolveIn = undefined; }
+  }
+  if (wasPhase === 'preparation' && nextState.phase === 'tournament') presentCompetitionTournament();
+  else if (wasPhase === 'tournament' && nextState.phase === 'preparation') finishCompetitionMatch();
+  else if (nextState.phase === 'complete' && wasPhase !== 'complete') finishCompetitionCircuit();
+  else {
+    if (mode === 'explore') { syncCompetitionActors(); updateHud(); }
+    if (mode === 'battle') syncCompetitionBattleScene();
+    renderDevPanel();
+  }
+  room.appliedPhase = nextState.phase;
+  for (const event of packet.events || []) {
+    if (event.type === 'ContestantKnockedOut' && event.contestantId === playerContestantId) say('You lost one life. Vice continues.');
+    if (event.type === 'CompanionRecruited' || event.type === 'LootClaimed') say(event.name || 'Resource claimed.');
+  }
+  if (mode === 'battle' && packet.events?.length) applyCompetitionEventVisuals(packet.events);
+  renderRoomLobby();
+}
+function applyRoomPositions(packet) {
+  if (!room || packet?.kind !== 'positions' || !Array.isArray(packet.positions)) return;
+  room.remoteTargets ||= new Map();
+  for (const position of packet.positions) {
+    const actorEntry = contestantActors.get(position.id);
+    if (!actorEntry || !Number.isFinite(position.x) || !Number.isFinite(position.z)) continue;
+    if (position.id === playerContestantId) { actorEntry.x = position.x; actorEntry.z = position.z; }
+    else room.remoteTargets.set(position.id, { x: position.x, z: position.z });
+    if (position.vehicleId) {
+      const carEntry = vehicles.find(vehicle => vehicle.resourceId === position.vehicleId);
+      if (carEntry) {
+        carEntry.x = position.x; carEntry.z = position.z;
+        carEntry.model.position.set(position.x, carEntry.model.position.y, position.z);
+        if (position.id === playerContestantId && (room.inVehicle || room.boardOnClaim === position.vehicleId)) {
+          room.inVehicle = true; room.boardOnClaim = null; player.car = carEntry;
+        }
+      }
+    } else if (position.id === playerContestantId) player.car = null;
+  }
+}
+function sendRoomMovement(dx, dz) {
+  if (!room || (!room.snapshot?.started && !room.session?.started)) return;
+  const magnitude = Math.hypot(dx, dz);
+  const direction = magnitude > .002 ? { x: dx / magnitude, z: dz / magnitude } : { x: 0, z: 0 };
+  const envelope = { protocolVersion: ROOM_PROTOCOL_VERSION, type: 'movement', movementSequence: ++room.movementSequence,
+    payload: { direction } };
+  if (room.role === 'host') {
+    const result = CubeRoomSession.receive(room.session, room.peerId, envelope);
+    if (result.state !== room.session) room.session = result.state;
+  } else room.transport.sendMovement(room.hostId, envelope);
+}
+function roomHostTick() {
+  if (!room || room.role !== 'host' || !room.session) return;
+  const before = room.session.competitionState;
+  const beforePhase = room.session.phase;
+  const beforePrep = before?.preparation?.ticksRemaining;
+  const result = CubeRoomSession.advance(room.session, room.peerId, room.session.tick + 1);
+  if (result.events[0]?.type === 'AuthorityRejected') return;
+  room.session = result.state;
+  const domain = room.session.competitionState;
+  const logicalUpdate = result.events.some(event => event.type !== 'ContestantMoved') || room.session.phase !== beforePhase ||
+    beforePrep !== domain?.preparation?.ticksRemaining || before?.tournamentState?.round !== domain?.tournamentState?.round;
+  if (logicalUpdate) emitRoomState(result.events, true);
+  else emitRoomState([], false);
+  roomMovementSnapshot();
+}
+function createOrJoinRoom(code, role) {
+  if (room || roomStarting) return;
+  roomStarting = true;
+  ensurePeerJS().then(Peer => {
+    roomStarting = false;
+    code = String(code || randomRoomCode()).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+    if (!code) throw new Error('Enter a room code.');
+    const token = randomResumeToken();
+    const roomPeerId = CubePeerJSTransport.roomPeerId(code);
+    room = { role, code, peerId: role === 'host' ? roomPeerId : '', hostId: roomPeerId, token, resumeToken: token,
+      sequence: 0, movementSequence: 0, peers: new Set(), transport: null, session: null, snapshot: null,
+      movementElapsed: 0, lastMovement: { x: 0, z: 0 }, reconnecting: false, joinSent: false, appliedPhase: null, hostTimer: null };
+    armGuestRoomDeadline();
+    persistRoomLink(code);
+    const transport = CubePeerJSTransport({ Peer, roomCode: code, role,
+      onReady: id => {
+        if (role === 'host') {
+          room.peerId = id;
+          const created = CubeRoomSession.createSession({ sessionId: code, roomCode: code, hostConnectionId: id,
+            hostResumeToken: token, seed: randomRunSeed(), protocolVersion: ROOM_PROTOCOL_VERSION });
+          room.session = created.state;
+          room.snapshot = CubeRoomSession.snapshotFor(room.session, id);
+          room.hostTimer = setInterval(roomHostTick, 100);
+          mode = 'roomLobby'; updateVisibility(); renderRoomLobby();
+          roomStatus('Share the invite link. Open seats will be filled by AI.', 'Room ready');
+        } else {
+          room.peerId = id; room.connectionFailed = false; mode = 'roomLobby'; updateVisibility(); renderRoomLobby();
+          roomStatus('Requesting the room roster…', 'Connecting');
+          const cached = (() => { try { return sessionStorage.getItem('cube-room-resume-' + code); } catch { return null; } })();
+          room.reconnecting = Boolean(cached);
+          const payload = cached ? { resumeToken: cached } : { roomCode: code, resumeToken: token };
+          room.resumeToken = cached || token;
+          if (!cached) { try { sessionStorage.setItem('cube-room-resume-' + code, token); } catch {} }
+          startGuestHandshake(room.hostId, cached ? 'reconnect' : 'join', payload);
+        }
+      },
+      onConnection: peerId => {
+        if (!room) return;
+        if (role === 'host') { room.peers.add(peerId); }
+        else if (peerId === room.hostId) roomStatus('Reliable room channel open; waiting for host confirmation…', 'Connected');
+      },
+      onProtocol: (message, peerId) => {
+        if (!room) return;
+        if (role === 'host') processHostMessage(peerId, message);
+        else if (peerId === room.hostId) {
+          if (message?.kind === 'snapshot') applyRoomSnapshot(message);
+          else if (message?.kind === 'rejected') {
+            const reconnectRejected = message.events?.some(event => event.type === 'ReconnectRejected');
+            if (reconnectRejected && room.resumeToken) {
+              room.reconnecting = true;
+              startGuestHandshake(room.hostId, 'join', { roomCode: code, resumeToken: room.resumeToken });
+            } else {
+              room.handshakePump?.ack();
+              const joinFailure = message.events?.some(event => ['JoinRejected', 'ReconnectRejected', 'ProtocolRejected'].includes(event.type));
+              room.connectionFailed = Boolean(joinFailure);
+              if (battle?.domain) { battle.resolving = false; battle.resolveIn = undefined; renderBattle(); }
+              roomStatus(message.events?.[0]?.reason || 'Room rejected the command.', 'Connected');
+              renderRoomLobby();
+            }
+          }
+        }
+      },
+      onMovement: (message, peerId) => {
+        if (!room) return;
+        if (role === 'host') {
+          const envelope = message?.envelope || message;
+          if (!envelope) return;
+          const result = CubeRoomSession.receive(room.session, peerId, envelope);
+          if (result.state !== room.session) room.session = result.state;
+        } else if (peerId === room.hostId) applyRoomPositions(message);
+      },
+      onClose: peerId => {
+        if (!room) return;
+        if (room.ignoreClose) return;
+        if (role === 'host') handleRoomClose(peerId);
+        else {
+          room.reconnectAttempts = (room.reconnectAttempts || 0) + 1;
+          if (room.reconnectAttempts >= 3) {
+            roomStatus('Host left or the network is unreachable. This room has ended.', 'Disconnected');
+            mode = 'roomLobby'; updateVisibility(); renderRoomLobby(); return;
+          }
+          roomStatus('Room connection lost. Trying to reconnect…', 'Reconnecting');
+          room.joinSent = false;
+          setTimeout(() => {
+            if (room?.role !== 'guest') return;
+            room.reconnecting = true;
+            room.ignoreClose = true;
+            room.transport.close();
+            room.transport.connect();
+            setTimeout(() => { if (room) room.ignoreClose = false; }, 700);
+          }, 800);
+        }
+      },
+      onSignalingDisconnect: () => {
+        if (room?.role === 'guest') setTimeout(() => room?.transport?.reconnect(), 500);
+      },
+      onError: error => {
+        if (!room) return;
+        const message = error?.message || 'Network connection error.';
+        roomStatus(message, 'Connection issue');
+        if (mode === 'menu') $('menuNote').textContent = message;
+      }
+    });
+    room.transport = transport;
+    if (role === 'host') transport.listen(); else transport.connect();
+  }).catch(error => {
+    roomStarting = false;
+    roomSdkPromise = null;
+    room = null;
+    $('joinRoomStatus').textContent = error.message || 'Could not connect to the room.';
+    $('menuNote').textContent = error.message || 'Could not connect to the room.';
+    mode = 'menu'; updateVisibility();
+  });
+}
+function leaveRoom() {
+  if (!room) return;
+  const wasHost = room.role === 'host';
+  if (room.role === 'guest' && room.transport) {
+    room.transport.sendProtocol(room.hostId, roomEnvelope('leave'));
+  }
+  clearInterval(room.hostTimer);
+  room.transport?.close();
+  room = null;
+  if (wasHost) $('menuNote').textContent = 'Leaving ended the private room for every player.';
+  competitionState = null; playerContestantId = null;
+  for (const model of props) scene.remove(model);
+  for (const effect of effectsInScene) removeEffect(effect);
+  props = []; actors = []; vehicles = []; effectsInScene = []; resourceMarkers = [];
+  contestantActors.clear(); companionActors.clear(); player = null; run = null; battle = null;
+  mode = 'menu'; paused = false; updateVisibility();
+}
+function startRun(seed, devEnter = false, roomStart = null) {
   if (seed && typeof seed === 'object') seed = null;
   if (devMode && seed != null) $('devSeed').value = String(seed);
   for (const model of props) scene.remove(model);
   for (const effect of effectsInScene) removeEffect(effect);
   props = []; actors = []; vehicles = []; effectsInScene = []; resourceMarkers = [];
   contestantActors.clear(); companionActors.clear();
-  competitionState = CubeCompetition.createCircuit(seed ?? randomRunSeed()).state;
-  const playerState = competitionState.contestants.find(contestant => contestant.isPlayer);
+  competitionState = roomStart?.competitionState || CubeCompetition.createCircuit(seed ?? randomRunSeed()).state;
+  const playerState = competitionState.contestants.find(contestant => contestant.id === roomStart?.contestantId) ||
+    competitionState.contestants.find(contestant => contestant.isPlayer);
   playerContestantId = playerState.id;
   selectedLead = LEADS.findIndex(lead => lead.name.toLowerCase() === playerState.lead);
   player = actor(LEADS[selectedLead].name, 'player', selectedLead, playerState.location, playerState.hp);
@@ -2426,7 +3838,7 @@ function startRun(seed, devEnter = false) {
   local.vendor = true;
   actor('Taxi driver', 'civilian', 4, { x: 4.9, z: 38 }, 40);
   actor('A local', 'civilian', 0, { x: 35, z: -6.8 }, 40);
-  for (const contestant of competitionState.contestants.filter(entry => !entry.isPlayer)) {
+  for (const contestant of competitionState.contestants.filter(entry => entry.id !== playerState.id)) {
     const outfit = LEADS.findIndex(lead => lead.name.toLowerCase() === contestant.lead);
     const rival = actor(LEADS[outfit].name, 'rival', outfit, contestant.location, contestant.hp,
       LEADS[outfit].type, ['Gun', 'Pulse', 'Void', 'Impact'][outfit]);
@@ -2519,17 +3931,15 @@ function syncCompetitionActors({ battlePositions = false } = {}) {
     let lead = contestantActors.get(contestant.id);
     if (!lead) {
       const outfit = LEADS.findIndex(entry => entry.name.toLowerCase() === contestant.lead);
-      lead = actor(LEADS[outfit].name, contestant.isPlayer ? 'player' : 'rival', outfit, contestant.location, contestant.hp);
+      lead = actor(LEADS[outfit].name, contestant.id === playerContestantId ? 'player' : 'rival', outfit, contestant.location, contestant.hp);
       Object.assign(lead, { competitorId: contestant.id, fighterId: contestant.id + ':lead' });
       contestantActors.set(contestant.id, lead);
     }
     lead.hp = contestant.hp;
     lead.maxHp = contestant.maxHp;
     lead.model.visible = contestant.status === 'active' && contestant.lives > 0;
-    if (!battlePositions && mode !== 'battle') {
-      if (lead !== player || !player.car) {
-        lead.x = contestant.location.x; lead.z = contestant.location.z;
-      }
+    if (!battlePositions && mode !== 'battle' && !room) {
+      lead.x = contestant.location.x; lead.z = contestant.location.z;
     }
     const offsets = [[-.7, .25], [.7, .25], [0, 1.05]];
     contestant.companions.forEach((member, index) => {
@@ -2644,6 +4054,7 @@ function updateVisibility() {
   document.body.classList.toggle('touch', useTouch);
   document.body.classList.toggle('combat', mode === 'battle' && !paused);
   setVisible('menu', mode === 'menu');
+  setVisible('roomLobby', mode === 'roomLobby');
   setVisible('story', mode === 'story');
   setVisible('prep', mode === 'prep');
   setVisible('hud', playable && !paused);
@@ -2680,8 +4091,11 @@ function stopCar() {
   const side = { x: -direction.z, z: direction.x };
   const exits = [2, -2].map(d => capPoint({ x: c.x + side.x * d, z: c.z + side.z * d }));
   const exit = exits.find(p => !hitsSolid(p.x, p.z, 0, player.r)) || c;
-  const travel = CubeCompetition.moveContestant(competitionState, playerContestantId, exit, 1);
-  if (travel.events.some(event => event.type === 'ContestantMoved')) competitionState = travel.state;
+  if (!room) {
+    const travel = CubeCompetition.moveContestant(competitionState, playerContestantId, exit, 1);
+    if (travel.events.some(event => event.type === 'ContestantMoved')) competitionState = travel.state;
+  }
+  if (room) room.inVehicle = false;
   Object.assign(player, { x: exit.x, z: exit.z, car: null, yaw: c.yaw });
   camYaw = c.yaw;
   syncAudio();
@@ -2692,10 +4106,13 @@ function eligibleCar() {
       competitionState.resources.find(resource => resource.id === c.resourceId)?.stolenBy === playerContestantId));
 }
 function boardVehicle(vehicle) {
-  const travel = CubeCompetition.moveContestant(competitionState, playerContestantId, { x: vehicle.x, z: vehicle.z }, 1);
-  if (travel.events.some(event => event.type === 'ActionRejected')) { say(travel.events[0].reason); return false; }
-  competitionState = travel.state;
+  if (!room) {
+    const travel = CubeCompetition.moveContestant(competitionState, playerContestantId, { x: vehicle.x, z: vehicle.z }, 1);
+    if (travel.events.some(event => event.type === 'ActionRejected')) { say(travel.events[0].reason); return false; }
+    competitionState = travel.state;
+  }
   vehicle.stolen = true;
+  if (room) room.inVehicle = true;
   player.car = vehicle;
   player.x = vehicle.x; player.z = vehicle.z;
   camYaw = vehicle.yaw;
@@ -2767,7 +4184,7 @@ function animateActor(a, dt) {
 }
 
 function advanceStorm(dt) {
-  run.time += dt;
+  if (!room) run.time += dt;
   run.cooldown = Math.max(0, run.cooldown - dt);
   run.radius = lerp(110, 16, clamp((run.time - 32) / 175, 0, 1));
   for (const a of actors) {
@@ -2813,6 +4230,11 @@ function interact() {
 }
 function applyPlayerPreparationAction(choice) {
   if (competitionState.phase !== 'preparation') return;
+  if (room) {
+    if (!sendRoomIntent(choice)) return;
+    say('Preparation action submitted.');
+    return;
+  }
   const result = CubeCompetition.applyPreparation(competitionState, { contestantId: playerContestantId, ...choice });
   competitionState = result.state;
   const event = result.events[0];
@@ -2855,6 +4277,7 @@ function interactResource(resource) {
   }
 }
 function advancePreparationClock(dt) {
+  if (room) return;
   prepFraction += dt;
   while (prepFraction >= 1 && competitionState.phase === 'preparation') {
     prepFraction -= 1;
@@ -2875,6 +4298,10 @@ function beginCompetitionTournament() {
   const started = CubeCompetition.beginTournament(competitionState);
   competitionState = started.state;
   if (competitionState.phase === 'complete') { finishCompetitionCircuit(); return; }
+  presentCompetitionTournament();
+}
+function presentCompetitionTournament() {
+  if (competitionState?.phase !== 'tournament') return;
   run.stage = 'tournament';
   run.radio = 'One lead command per squad. Companions act automatically. Lowest remaining squad health is the target; the last squad standing wins.';
   const positions = competitionState.tournamentState.positions;
@@ -2947,24 +4374,40 @@ function syncCompetitionBattleScene() {
     const position = tournament.positions.find(entry => entry.id === playerSquad.positionId);
     battle.place = Math.max(0, tournament.positions.indexOf(position));
   }
-  const aiActions = CubeCompetitionAI.planTournamentActions(competitionState, [playerContestantId]);
-  for (const squad of tournament.squads) {
-    if (squad.contestantId === playerContestantId) continue;
-    const rival = contestantActors.get(squad.contestantId);
-    const intent = aiActions[squad.contestantId];
-    if (!rival || !intent) continue;
-    const contestant = competitionState.contestants.find(entry => entry.id === squad.contestantId);
-    const leadFighter = squad.fighters.find(entry => entry.isLead);
-    const powerBonus = Object.values(contestant?.equipment || {}).filter(Boolean)
-      .reduce((sum, item) => sum + (item.power || 0), 0);
-    rival.intentType = intent.type === 'guard' ? 'Guard' : intent.type === 'skill' ? leadFighter?.skill?.type || 'Impact'
-      : intent.type === 'shoot' ? 'Gun' : intent.attackType || 'Impact';
-    rival.intentDamage = intent.type === 'skill' ? (leadFighter?.skill?.power || 0) + (leadFighter?.attackBonus || 0) + powerBonus
-      : intent.type === 'shoot' ? 18 + (leadFighter?.attackBonus || 0)
-        : intent.type === 'strike' ? 20 + (leadFighter?.attackBonus || 0) : 0;
-    const targetSquad = tournament.squads.find(entry => entry.contestantId === intent.targetId);
-    rival.target = targetSquad ? contestantActors.get(targetSquad.contestantId) : rival;
-    squad.intents = { ...intent };
+  if (room) {
+    for (const squad of tournament.squads) {
+      if (squad.contestantId === playerContestantId) continue;
+      const rival = contestantActors.get(squad.contestantId);
+      if (rival) { rival.intentType = 'Waiting'; rival.intentDamage = 0; rival.target = null; }
+    }
+    if (battle && room.lastRound !== tournament.round) {
+      battle.resolving = false; battle.resolveIn = undefined; battle.actions = 1; battle.moved = false;
+      room.lastRound = tournament.round;
+      const resolved = room.lastEvents?.filter(event => event.type === 'DamageDealt' || event.type === 'ContestantKnockedOut') || [];
+      battle.log = resolved.slice(0, 4).map(event => event.type === 'DamageDealt'
+        ? event.targetContestantId.toUpperCase() + ' −' + event.amount + (event.weakness ? ' · WEAKNESS' : '')
+        : event.contestantId.toUpperCase() + ' LOST A LIFE').join('  ·  ') || 'Round resolved.';
+    }
+  } else {
+    const aiActions = CubeCompetitionAI.planTournamentActions(competitionState, [playerContestantId]);
+    for (const squad of tournament.squads) {
+      if (squad.contestantId === playerContestantId) continue;
+      const rival = contestantActors.get(squad.contestantId);
+      const intent = aiActions[squad.contestantId];
+      if (!rival || !intent) continue;
+      const contestant = competitionState.contestants.find(entry => entry.id === squad.contestantId);
+      const leadFighter = squad.fighters.find(entry => entry.isLead);
+      const powerBonus = Object.values(contestant?.equipment || {}).filter(Boolean)
+        .reduce((sum, item) => sum + (item.power || 0), 0);
+      rival.intentType = intent.type === 'guard' ? 'Guard' : intent.type === 'skill' ? leadFighter?.skill?.type || 'Impact'
+        : intent.type === 'shoot' ? 'Gun' : intent.attackType || 'Impact';
+      rival.intentDamage = intent.type === 'skill' ? (leadFighter?.skill?.power || 0) + (leadFighter?.attackBonus || 0) + powerBonus
+        : intent.type === 'shoot' ? 18 + (leadFighter?.attackBonus || 0)
+          : intent.type === 'strike' ? 20 + (leadFighter?.attackBonus || 0) : 0;
+      const targetSquad = tournament.squads.find(entry => entry.contestantId === intent.targetId);
+      rival.target = targetSquad ? contestantActors.get(targetSquad.contestantId) : rival;
+      squad.intents = { ...intent };
+    }
   }
   if (battle.target && battle.playerActive) {
     battle.cameraFocusActor = player;
@@ -3000,6 +4443,14 @@ function applyCompetitionEventVisuals(events) {
 
 function resolveCompetitionRound(playerAction = null) {
   if (!battle?.domain || competitionState.phase !== 'tournament' || battle.resolving) return;
+  if (room) {
+    if (!playerAction) return;
+    battle.resolving = true;
+    battle.log = 'Command submitted · waiting for every squad';
+    renderBattle();
+    if (!sendRoomIntent(playerAction)) { battle.resolving = false; renderBattle(); }
+    return;
+  }
   const excluded = playerAction ? [playerContestantId] : [];
   const actions = CubeCompetitionAI.planTournamentActions(competitionState, excluded);
   if (playerAction) actions[playerContestantId] = playerAction;
@@ -3058,6 +4509,7 @@ function finishCompetitionMatch() {
   if (playerState.status !== 'active' || playerState.lives <= 0) {
     run.radio = 'You are out, but Vice continues. ' + run.lastTournamentSummary;
     say(run.radio);
+    if (room) { updateVisibility(); updateHud(); return; }
     updateVisibility(); updateHud();
     clearTimeout(run.spectatorTimer);
     run.spectatorTimer = setTimeout(() => {
@@ -3554,7 +5006,7 @@ function renderBattle() {
     ? 'VICE CIRCLE · ' + Math.ceil(run.radius) + ' M' : 'VICE CIRCLE · ' + Math.ceil(run.radius) + ' M';
   setGroup('targets', liveTargets().map((a, i) => {
     const intent = a.intentType === 'Guard' ? 'GUARDING' : a.postponed ? 'INTERRUPTED' :
-      a.intentType.toUpperCase() + (a.intentDamage ? ' ' + a.intentDamage : '') + ' → ' + (a.target === player ? 'YOU' : a.target?.name?.toUpperCase() || 'RIVAL');
+      String(a.intentType || 'WAITING').toUpperCase() + (a.intentDamage ? ' ' + a.intentDamage : '') + ' → ' + (a.target === player ? 'YOU' : a.target?.name?.toUpperCase() || 'RIVAL');
     const button = document.createElement('button');
     button.dataset.battleControl = 'target-' + i;
     button.setAttribute('aria-label', a.name + ', ' + Math.ceil(a.hp) + ' HP. Intends ' + intent + (a.known ? '. Weak to ' + a.weakness : '. Weakness unknown'));
@@ -3729,13 +5181,39 @@ function setPaused(value) {
   if (value) $('resumeBtn').focus();
 }
 function mainMenu() {
+  if (room) leaveRoom();
   mode = 'menu'; paused = false; battle = null;
   clearInput(); unlock(); syncAudio(); updateVisibility();
   $('playBtn').focus();
 }
 $('playBtn').onclick = startRun;
+$('createRoomBtn').onclick = () => createOrJoinRoom('', 'host');
+$('showJoinRoomBtn').onclick = () => {
+  $('joinRoomPanel').classList.remove('hidden');
+  $('roomCodeInput').value = roomCodeFromLocation();
+  $('roomCodeInput').focus();
+};
+$('joinRoomBtn').onclick = event => {
+  event.preventDefault();
+  createOrJoinRoom($('roomCodeInput').value, 'guest');
+};
+$('roomCopyCodeBtn').onclick = async () => {
+  if (!room) return;
+  const invite = new URL(location.href); invite.searchParams.set('room', room.code);
+  try { await navigator.clipboard.writeText(invite.href); roomStatus('Invite link copied.', 'Room ready'); }
+  catch { roomStatus('Invite code: ' + room.code, 'Room ready'); }
+};
+$('roomLeaveBtn').onclick = () => room?.role === 'guest' && room.connectionFailed ? retryGuestRoom() : leaveRoom();
+$('roomStartBtn').onclick = () => {
+  if (!room || room.role !== 'host' || !room.session) return;
+  const result = CubeRoomSession.receive(room.session, room.peerId, roomEnvelope('start'));
+  room.session = result.state;
+  const rejected = result.events.find(event => /Rejected$/.test(event.type));
+  if (rejected) roomStatus(rejected.reason, 'Room ready');
+  else { roomStatus('Circuit started. Open seats are AI-controlled.', 'Connected'); emitRoomState(result.events, true); }
+};
 $('touchToggle').onclick = () => { useTouch = !useTouch; updateVisibility(); };
-$('againBtn').onclick = startRun;
+$('againBtn').onclick = () => { if (room) leaveRoom(); startRun(); };
 $('pauseBtn').onclick = () => setPaused(true);
 $('resumeBtn').onclick = () => setPaused(false);
 $('quitBtn').onclick = $('menuBtn').onclick = mainMenu;
@@ -3873,6 +5351,7 @@ function updateExploration(dt) {
   const ahead = clamp(Number(keys.has('KeyW')) - Number(keys.has('KeyS')) + stick.y, -1, 1);
   camYaw += (Number(keys.has('ArrowLeft')) - Number(keys.has('ArrowRight'))) * dt * 1.75;
   camPitch = clamp(camPitch + (Number(keys.has('ArrowUp')) - Number(keys.has('ArrowDown'))) * dt, -.65, .12);
+  const priorX = player.x, priorZ = player.z;
   if (player.car) drive(player.car, dt, ahead, -side);
   else {
     const f = forward(camYaw);
@@ -3881,7 +5360,13 @@ function updateExploration(dt) {
   }
 
   const contestant = competitionState.contestants.find(entry => entry.id === playerContestantId);
-  if (gap(player, contestant.location) > .01) {
+  if (room) {
+    room.movementElapsed += dt;
+    if (room.movementElapsed >= ROOM_MOVEMENT_INTERVAL) {
+      room.movementElapsed %= ROOM_MOVEMENT_INTERVAL;
+      sendRoomMovement(player.x - priorX, player.z - priorZ);
+    }
+  } else if (gap(player, contestant.location) > .01) {
     const travel = CubeCompetition.moveContestant(competitionState, playerContestantId, { x: player.x, z: player.z }, dt);
     if (travel.events.some(event => event.type === 'ActionRejected')) {
       player.x = contestant.location.x; player.z = contestant.location.z;
@@ -4055,6 +5540,14 @@ function frame(now) {
     if (hudTime <= 0) { hudTime = .14; updateHud(); }
     if (toastTime > 0 && (toastTime -= dt) <= 0) setVisible('toast', false);
     for (const a of actors) animateActor(a, dt);
+    if (room?.remoteTargets && mode === 'explore') {
+      for (const [id, target] of room.remoteTargets) {
+        const remote = contestantActors.get(id);
+        if (!remote || remote === player) continue;
+        remote.x = damp(remote.x, target.x, 12, dt);
+        remote.z = damp(remote.z, target.z, 12, dt);
+      }
+    }
     updateEffects(dt);
     clock += dt;
   }
@@ -4073,8 +5566,12 @@ function frame(now) {
   renderer.render(scene, camera);
 }
 updateVisibility();
+const inviteCode = roomCodeFromLocation();
+if (inviteCode) { $('joinRoomPanel').classList.remove('hidden'); $('roomCodeInput').value = inviteCode; createOrJoinRoom(inviteCode, 'guest'); }
 if (devMode) startRun(new URLSearchParams(location.search).get('seed') || $('devSeed').value || '1', true);
 requestAnimationFrame(frame);
 })();
+}
 
-</script></body></html>
+</script>
+</body></html>

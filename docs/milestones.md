@@ -24,6 +24,25 @@ Last updated: 2026-12-04
 
 **Exit evidence:** 36 passing behavioral tests; 500 reproducible headless circuits across five rule configurations; 300 reproducible party-composition circuits plus a 1,200-match lead/composition cross-check. Two complete post-correction browser circuits used the same seed and the same `Read` command path and reproduced the same champion and standings. A third no-command run completed in the same browser. The production start route was played through into preparation and recruited a visible companion with pointer input. The 844×390 touch-control mode recruited another companion through its prompt and responded to a virtual-stick drag. Target-card bounds were collision-free and within the viewport at 1920×1080, 1280×720, and 844×390. The captures are visible inline in the task transcript, not exported as repository files. Touch was simulated through the browser's touch-control UI and pointer automation, not tested on a physical handset. The lead skew and experimental limits are recorded in `docs/reports/m1-balance-experiment.md` and `docs/reports/m1-party-composition.md`. M4 remains responsible for balance tuning; no balance changes were accepted from this single AI policy.
 
+## M1.5 — Private browser multiplayer (in progress; network join blocked)
+
+- [x] Compare PeerJS/WebRTC with Cloudflare Durable Objects before selecting an initial transport.
+- [x] Agree the transport-independent `CubeRoomSession` test seam and authorize PeerJS Cloud signaling for the first network adapter.
+- [x] Implement deterministic room/session state, unique human contestant ownership, AI-filled seats, protocol versioning, sequence checks, idempotency, and redacted snapshots.
+- [x] Implement host-validated movement, shared phase transitions, tournament deadlines, AI fallback, and token reconnection in the session model.
+- [x] Implement and test the offline in-memory transport module and the PeerJS WebRTC adapter.
+- [x] Add private room creation/join UI, host start, AI-filled seats, guest retry feedback, and host-authoritative game integration.
+- [x] Preserve the offline single-player start path and run a real browser exploration/resource-claim check plus the full regression suite.
+- [x] Record browser evidence and independent game-design, creative-direction, and QA reviews.
+- [x] Document PeerJS TURN and host-disconnection limitations.
+- [ ] Get an authoritative roster snapshot into a second browser client. A two-tab attempt timed out before the protocol data channel opened; the host stayed at 1/4.
+- [ ] Validate a complete two-human-plus-two-AI circuit and a four-human-slot circuit with actual controls.
+- [ ] Test on different devices and networks before making reliability claims.
+
+**Validation so far:** `./build.sh` succeeds; `node --test test/*.test.cjs` passes 79/79; `node --check src/game.js` and `git diff --check` pass. The ordinary offline start route drew Nathan, entered Vice, and claimed the Spare Ammo Case through the rendered prompt. In a room, the host started with three AI contestants and submitted a real preparation recruitment action. A second tab submitted the correct room code but hit the command-channel timeout; it did not receive a seat or snapshot. The updated lobby reports this failure without showing a false roster. This does not establish successful multiplayer or TURN as the cause. Browser captures and console findings are recorded in `docs/playtest-log.md`; captures are visible in the task transcript and are not stored as image files.
+
+**Initial baseline:** the existing `node --test test/competition.test.cjs` suite passed 36/36 on `codex/multiplayer-m15` at `e386872`. The standalone Playwright package is not installed in this checkout; this milestone used the Codex browser Playwright controls for rendered-game interaction.
+
 ## M2 — Real party-based JRPG combat
 
 - [ ] Make roles, skills, weaknesses, resistances, cover, and Cube powers create distinct tactical choices.

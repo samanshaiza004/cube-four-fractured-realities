@@ -1,5 +1,44 @@
 # Browser Playtest Log
 
+## M1.5 baseline — 2026-12-04
+
+- Working branch: `codex/multiplayer-m15`, based on `e386872` (`Record production and touch playtest evidence`); repository was clean before this milestone's documentation and implementation work.
+- Baseline verification: `node --test test/competition.test.cjs` passed all 36 existing simulation tests, including deterministic circuit creation, contested unique-resource claims, bounded movement, tournament resolution, persistence, and complete circuits.
+- Browser tooling: `scripts/playtest-browser.cjs` is available, but `playwright`, `playwright-core`, and `@playwright/test` are not installed in this checkout. Previous accepted M1 browser screenshots and real-control traces are in this log's later entries; they were captured through the desktop browser rather than that runner.
+- No multiplayer UI, session code, transport, or test had been added at this baseline point. No PeerJS room, TURN relay, or Cloudflare service was provisioned.
+
+## M1.5 implementation playtest — 2026-12-04
+
+**Environment:** rebuilt `site/index.html` served at `http://127.0.0.1:8123/` in two separate Codex in-app browser tabs. This was two pages in one browser profile, not separate browser contexts, devices, or networks. Both pages used the rendered room controls; no debug state hooks were used for the join attempt.
+
+**Host path:** clicked `Create Room`; code `9RVH7FUS` appeared with `Room ready`, one human seat, and three AI seats. Clicked `Start Match`; the host entered Vice with four contestants and five lives. Clicked the visible `Recruit Ikora Rey` world prompt. The game displayed `Resource claimed.` and rendered the companion beside the lead. This validates the host-only plus AI-filled path and one real preparation action, not a multiplayer circuit.
+
+**Guest path:** in the second tab, clicked `Join Room`, entered the exact host code `9RVH7FUS`, and submitted. The host remained at `Players · 1/4`. The guest did not receive an authoritative roster; after the deadline, the UI showed `Connection timed out`, `Could not open the room command channel. Check the code and network, then retry.`, neutral `Host not reached` / `Roster unavailable` seats, and a `Retry connection` control. This is a reproduced multiplayer failure. It does not identify the cause. PeerJS documents that its Cloud server provides signaling while data normally flows directly over WebRTC, and that symmetric NAT or blocked signaling ports can prevent connection; TURN may be required for some paths. No TURN service was configured or approved.
+
+**Iteration:** an initial browser run exposed duplicate top-level transport bindings in the generated production page. A new build-output test first failed with `Identifier 'PROTOCOL_LABEL' has already been declared`; the build now scopes the two transport scripts, and the production inline scripts compile together. A later review found the handshake was coupled to whichever PeerJS channel opened first and could stop retrying before the reliable command channel was ready. The adapter now announces peers only after the reliable protocol channel opens, and the guest handshake retries until an authoritative snapshot/rejection or a bounded timeout. The retest still timed out before the command channel opened, so no successful guest join is claimed. The guest now gets neutral placeholders and an actionable retry state instead of a false `You · host` roster.
+
+**Simulation fairness corrections:** a new test reproduced fixed human-before-AI ordering for simultaneous recruit claims; preparation actions now follow a deterministic rotated seeded tie order. Another regression showed a contestant could overwrite a queued tournament command in the same round; the first accepted intent now stays locked until resolution.
+
+**Independent reviews using the recorded source and browser evidence:**
+
+- **Game design:** scarce shared resources and persistent parties make the competition legible; the action deadline currently allows up to 30 seconds and needs a pacing/fairness experiment. Suggested measuring wait time, late inputs, perceived agency, and whether players can explain match outcomes.
+- **Creative direction:** the lobby card is readable, but `Start Match` visually dominates the invite code while the host is alone. A share-first lobby hierarchy is the highest-value presentation test after connection works.
+- **QA/protocol:** flagged the peer-level callback race, missing bounded timeout, and same-round action replacement. The callback/timeout and replacement issues have regression coverage; the external browser connection is still failing and needs an environment with a working ICE path to diagnose further.
+
+**Console:** host page showed no JavaScript errors; only the existing Three.js r150 deprecation warning for the legacy `build/three.js` script. The guest's final error-level console list was not captured separately.
+
+**Validation:** `./build.sh` completed. `node --test test/*.test.cjs` passed 78/78 at the time of the browser pass; a further tournament-action locking regression was then added and passed in the focused room-session suite. Re-run the complete suite after final rebuild. `node --check src/game.js` and `git diff --check` pass for the integrated browser code.
+
+**Unvalidated:** successful two-human-plus-two-AI or four-human roster, a complete multiplayer circuit, cross-device/different-network connectivity, TURN-relayed paths, host-disconnection behavior, and physical-device controls. Current screenshots were emitted inline in the task transcript; they are not stored in the repository.
+
+## Offline single-player regression after M1.5 integration — 2026-12-04
+
+Opened the rebuilt page without a room code. `Draw a lead & enter Vice` drew Nathan, `Drop into Vice` entered the normal offline preparation phase, and clicking the visible `Claim Spare Ammo Case` prompt showed `Claimed Spare Ammo Case.` The HUD retained the 60-second preparation, four contestants, and five-life state. This confirms the ordinary offline browser entry and one resource claim still work after the multiplayer integration. The capture was emitted inline and is not stored in the repository.
+
+**Console:** zero errors; the existing Three.js r150 deprecation warning was the only warning.
+
+**Final automated validation:** `./build.sh`; `node --test test/*.test.cjs` — 79/79; `node --check src/game.js`; `git diff --check`.
+
 ## Baseline — 2026-12-04, current main build
 
 **Environment:** existing local browser tab at `http://127.0.0.1:8765/`; Three.js/WebGL game; existing run state had progressed to Act IV. Captured screenshots in the Codex browser task at 1920×1080, 1280×720, and 844×390 (mobile landscape). The game's prior state was paused before inspection and was left paused afterward. The images are visible in the task transcript; they are not yet exported into this repository.
