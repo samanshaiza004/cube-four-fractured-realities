@@ -1,0 +1,53 @@
+# Browser Playtest Log
+
+## Baseline — 2026-12-04, current main build
+
+**Environment:** existing local browser tab at `http://127.0.0.1:8765/`; Three.js/WebGL game; existing run state had progressed to Act IV. Captured screenshots in the Codex browser task at 1920×1080, 1280×720, and 844×390 (mobile landscape). The game's prior state was paused before inspection and was left paused afterward. The images are visible in the task transcript; they are not yet exported into this repository.
+
+**Steps:** resumed the existing run, reached the Reality Engine, opened Tournament 1, selected Spare Ammo Case and Chie, then entered the match.
+
+**Observed findings:**
+
+1. **High — Preparation is not world-based.** The run requires the Act I–IV chain before the tournament. Prep is a full-screen modal with one loot pick and one recruit pick; the city is visible only as a dim background. This cannot express contesting resources across Vice.
+2. **High — Rivals do not share progression.** Tournament 1 shows rival parties and `+3 ATK` gear despite those parties being absent from the preparation choice and world. This is artificial rival strength.
+3. **High — Companions are not combatants.** The player and rivals' companions are text-only lists; the rendered scene shows only the protagonist and three lead opponents.
+4. **Medium — Tournament supports the useful core premise.** Enemy intents can point at other rivals, and the angular command menu, cover positions, target cards, and lead powers provide a UI foundation.
+5. **Medium — Mobile exploration is legible at 844×390.** The HUD and minimap remain visible, although the baseline screenshot is an already-progressed run rather than a clean start. Mobile combat still needs an after-change review.
+
+**Console:** not inspected in this baseline pass. Capture console errors during the first integrated browser run.
+
+**Next experiment:** use `CubeCompetition` as the single persistent state source, replace linear story gating with timed Vice prep, and render all four contestants and their acquired companions from that state.
+
+## Integrated competition run — 2026-12-04
+
+**Environment:** rebuilt `site/index.html`, served locally at `http://127.0.0.1:8765/` and opened in the Codex in-app browser. Started with `?dev=1&seed=602`; the string seed normalized to `2258359339`. The player draw was Nathan. Captured the rendered battle UI at **1920×1080**, **1280×720**, and **844×390** mobile landscape. The captures were emitted inline in the Codex task transcript; the browser screenshot bytes were not exported into the repository.
+
+**Steps:** advanced preparation, used the rendered `Read` command once, then used the development round/clock controls to finish two reproducible complete circuits. Both reached `phase: complete` after all three tournaments. The dev controls were hidden for the UI captures. The visible 844×390 layout check measured all target cards inside the viewport: Ethan x70.6–290.0, Saman x433.1–644.1, Kevin x625.0–836.0; the command composition and player status also fit within the viewport.
+
+**First circuit result:** Ethan took Henry the Goblet with 2 tournament wins, 8 points, and 4 lives. Kevin placed second with 1 win, 4 points, and 3 lives; Nathan placed third with 0 wins, 1 point, and 3 lives. Saman was eliminated with no lives remaining. The second run reproduced the same result and standings.
+
+**Observed:** the player command button changed the authoritative tournament state; rival squads continued resolving after the player was out; preparation and tournament phases alternated through all three cycles; the results screen reported Ethan as circuit champion. The command list, target intentions/HP, status composition, and city battlefield remained visible in the three captured viewport sizes.
+
+**Console:** 0 errors, 0 page errors. The only console output was the existing Three.js r150 deprecation warning for the legacy `build/three.js` script. No gameplay exception was observed.
+
+**Limits:** this validates one deterministic run twice and the tested UI sizes, not general balance. The 100-seed default experiment still shows a substantial Saman advantage. The first report does not isolate the causal effect of party role composition; that comparison remains open. The standalone Playwright runner has syntax/help coverage but Playwright is not installed in this checkout, so these browser results came from the actual rendered game through CUA rather than the headless runner.
+
+**Next experiment:** compare controlled party role compositions and protagonist outcomes with the same authoritative simulation before accepting M1 balance evidence. Preserve the observed lead asymmetry as an open balance issue rather than tuning around one seed.
+
+## Independent critic pass and corrections — 2026-12-04
+
+Three separate Luna 6 reviewers assessed the source, reports, and captured browser evidence as game designer, creative director, and QA engineer. The critics did not claim to personally play the browser.
+
+- **Game design:** the competitive loop and rival intentions are visible, but the two complete circuits used the same accelerated policy and only one rendered player command was exercised (`Read`). No evidence yet shows how different human choices change outcomes. The next useful gameplay check is a paired action-policy comparison, followed by a small human playtest of fairness, score comprehension, and decision impact.
+- **Creative direction:** the city/Cube palette and target intent cards are coherent, but the lead remains small in the overhead frame and the floating overlays still read as panels over the arena. A 844×390 bounds check showed the Saman and Kevin cards intersecting by approximately 19×18 CSS pixels. The short-landscape layout now shifts overlapping target cards apart, and the browser runner asserts both overflow and pairwise card collisions; this requires a post-fix browser capture before acceptance.
+- **QA:** tournament knockout recovery used the companion rate for a downed lead. A regression first failed at `30 !== 50`; the fix now applies the configured 50% lead and 30% companion rates separately. The five-rule balance batch also had no committed command; `scripts/simulate-circuits.cjs --variants` now reproduces it.
+
+The full-circuit composition experiment intentionally omits hostile preparation encounters to isolate party combat. The seed-602 browser run exhausted Saman's lives across tournament and preparation knockouts, so its life result is not directly comparable to the composition batch's no-hostile policy.
+
+**Post-review validation — 2026-12-04:** rebuilt the corrected page and ran the complete seeded circuit in the rendered browser. At 844×390, `Read` exposed Ethan's Gun weakness and the tournament advanced; at 1280×720, the keyboard `Enter` command on `Read` produced the same transition. Two circuits with seed 602 and the same Read action completed with matching state: Ethan took Henry the Goblet (2 wins, 8 points, 4 lives), Kevin placed second (1 win, 4 points, 3 lives), Nathan placed third (0 wins, 0 points, 2 lives), and Saman was eliminated. A same-seed run without an executed player command also completed, with Nathan retaining 1 point and one additional life; this is preliminary evidence that the command path affects the run, not a controlled balance claim.
+
+Captured the corrected battle scene at **1920×1080**, **1280×720**, and **844×390**. The mobile target cards measured approximately Ethan x42–261, Saman x404–615, and Kevin x625–836; all stayed inside the viewport and none intersected. At 1280×720 and 1920×1080, DOM rectangle checks found no pairwise card intersections or viewport overflow. Captures were emitted inline in the Codex task transcript rather than written to repository files. The completed circuit result was also captured at 1280×720.
+
+**Console:** zero errors; one existing Three.js r150 warning that the legacy `build/three.js` script is deprecated and should move to ES modules or an alternative before r160. No gameplay exception was observed.
+
+**Assessment:** the KO recovery regression, persistent rule/composition runners, and target-card collision fix are validated in the corrected build. M1's complete-loop exit evidence is now satisfied. Keep the Saman lead skew, action-policy impact measurement, and camera scale as open balance/presentation questions for later milestones. The player command/control check demonstrates the UI can resolve a real action on both touch and keyboard, but it does not establish overall strategic fairness.
