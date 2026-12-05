@@ -258,7 +258,11 @@ const stick = { x: 0, y: 0, id: null };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let useTouch = touchDevice, lookPointer = null, brake = false, sprint = false;
 let mode = 'menu', paused = false, selectedLead = 0, player, run, battle, taxi, patrol, friend, prepDraft;
-let actors = [], vehicles = [], props = [], effectsInScene = [];
+let actors = [], vehicles = [], props = [], effectsInScene = [], resourceMarkers = [];
+let competitionState = null, playerContestantId = null, prepFraction = 0;
+const contestantActors = new Map(), companionActors = new Map();
+const devMode = new URLSearchParams(location.search).get('dev') === '1';
+let devPanelHidden = false;
 let camYaw = 0, camPitch = -.2, needsCamera = true, toastTime = 0, hudTime = 0, clock = 0;
 let volume = .45, radio = true;
 const gap = (a, b) => hyp(a.x - b.x, a.z - b.z);
@@ -356,60 +360,187 @@ function prologue(index = 0) {
   storyScreen('Act I · The same desert', lead.name, lead.desert, [next, ['Skip to Vice', startRun]]);
 }
 
-function startRun() {
+function randomRunSeed() {
+  const value = new Uint32Array(1);
+  crypto.getRandomValues(value);
+  return value[0] || 1;
+}
+function startRun(seed, devEnter = false) {
+  if (seed && typeof seed === 'object') seed = null;
+  if (devMode && seed != null) $('devSeed').value = String(seed);
   for (const model of props) scene.remove(model);
   for (const effect of effectsInScene) removeEffect(effect);
-  props = []; actors = []; vehicles = []; effectsInScene = [];
-  selectedLead = Math.floor(Math.random() * LEADS.length);
-  player = actor(LEADS[selectedLead].name, 'player', selectedLead, SPAWN, 130);
-  Object.assign(player, { hp: 100, maxHp: 100, ammo: 5, reserve: 12, medkits: 1, focus: 5, pulseCount: 0, car: null });
+  props = []; actors = []; vehicles = []; effectsInScene = []; resourceMarkers = [];
+  contestantActors.clear(); companionActors.clear();
+  competitionState = CubeCompetition.createCircuit(seed ?? randomRunSeed()).state;
+  const playerState = competitionState.contestants.find(contestant => contestant.isPlayer);
+  playerContestantId = playerState.id;
+  selectedLead = LEADS.findIndex(lead => lead.name.toLowerCase() === playerState.lead);
+  player = actor(LEADS[selectedLead].name, 'player', selectedLead, playerState.location, playerState.hp);
+  Object.assign(player, { competitorId: playerState.id, fighterId: playerState.id + ':lead', hp: playerState.hp,
+    maxHp: playerState.maxHp, ammo: playerState.combat.ammo, reserve: playerState.combat.reserve,
+    medkits: 0, focus: playerState.combat.focus, pulseCount: 0, car: null });
+  contestantActors.set(playerState.id, player);
   taxi = car('Yellow taxi', TAXI_START, 0, '#ffd14c', 'sedan');
+  taxi.resourceId = 'vehicle:taxi';
   taxi.model.add(taxiSign());
   patrol = car('Vice Patrol', { x: -3.9, z: -19 }, Math.PI, '#e8e7fc', 'police');
-  car('Parked coupe', { x: 31, z: 5.5 }, -Math.PI / 2, '#89e9f8', 'sport');
-  car('Parked sedan', { x: 52, z: -15 }, 0, '#ee73b9', 'sedan');
-  const friendIndex = (selectedLead + 1) % LEADS.length;
-  friend = actor(LEADS[friendIndex].name, 'friend', friendIndex, MEETING, 65);
-  friend.model.visible = false;
+  const coupe = car('Parked coupe', { x: 31, z: 5.5 }, -Math.PI / 2, '#89e9f8', 'sport');
+  coupe.resourceId = 'vehicle:coupe';
+  const sedan = car('Parked sedan', { x: 52, z: -15 }, 0, '#ee73b9', 'sedan');
+  sedan.resourceId = 'vehicle:sedan';
+  friend = null;
   const local = actor('Mara, the corner vendor', 'civilian', 2, { x: -6.2, z: 36 }, 40);
   local.vendor = true;
   actor('Taxi driver', 'civilian', 4, { x: 4.9, z: 38 }, 40);
   actor('A local', 'civilian', 0, { x: 35, z: -6.8 }, 40);
-  const rivals = [
-    actor('Glass Jackal', 'rival', 1, { x: -18, z: 2 }, 42, 'Impact', 'Gun'),
-    actor('Static Saint', 'rival', 3, { x: 48, z: 29 }, 46, 'Gun', 'Pulse'),
-    actor('Neon Viper', 'rival', 0, { x: -29, z: -4 }, 38, 'Gun', 'Mirror')
-  ];
-  rivals.forEach((a, i) => {
-    a.route = [[a.x, a.z], i === 1 ? [48, 3] : [-1, a.z], [42 - i * 4, i - 1]];
-    a.routeIndex = 1;
-  });
+  for (const contestant of competitionState.contestants.filter(entry => !entry.isPlayer)) {
+    const outfit = LEADS.findIndex(lead => lead.name.toLowerCase() === contestant.lead);
+    const rival = actor(LEADS[outfit].name, 'rival', outfit, contestant.location, contestant.hp,
+      LEADS[outfit].type, ['Gun', 'Pulse', 'Void', 'Impact'][outfit]);
+    Object.assign(rival, { competitorId: contestant.id, fighterId: contestant.id + ':lead' });
+    contestantActors.set(contestant.id, rival);
+  }
+  createResourceMarkers();
   worldProp(part(BOX, '#66516e', 0, 0, 0, 2.5, 1.12, 1.1), 7, 3).position.y = .56;
   worldProp(part(BOX, '#66516e', 0, 0, 0, 1.1, 1.12, 2.5), 52.5, 2).position.y = .56;
-  run = { stage: 'taxi', time: 0, radius: 110, wanted: 0, elims: 0, ally: null, assist: 0,
-    nextSkirmish: 72, cooldown: 0, radio: 'Brendan: Yellow cab. Follow that road north to the crossing.', vendorUsed: false,
-    tournament: 0, lives: MAX_LIVES, party: drawParty(2), gear: { attack: 0, defense: 0, support: 0, power: 0, maxHp: 0, items: [] },
-    standings: LEADS.map(() => ({ wins: 0, health: 0 })) };
+  run = { stage: 'preparation', time: 0, radius: 110, wanted: playerState.inventory.wanted, elims: 0, ally: null, assist: 0,
+    cooldown: 0, radio: 'Vice is open. Recruit a crew, claim gear, and watch the other three contestants contest the same district.',
+    tournament: 0, lives: playerState.lives, party: playerState.companions, gear: { attack: 0, defense: 0, support: 0, power: 0, maxHp: 0, items: [] },
+    prepElapsed: 0, lastTournamentSummary: '' };
   battle = null; paused = false; camYaw = 0; camPitch = -.2; needsCamera = true;
-  toastTime = 0;
+  toastTime = 0; prepFraction = 0;
+  syncCompetitionActors();
   Sfx.init(); Sfx.setVolume(volume);
-  storyScreen('Lead draw · Tournament circuit', player.name + ' is in the hot seat',
-    player.name + ' draws the lead at random. Your squad starts with ' + run.party.map(member => member.name).join(' and ') +
-    '. Gear up between three Vice tournaments. Stay alive, keep the most health, and take Henry the Goblin’s goblet.',
+  renderDevPanel();
+  if (devEnter) explore();
+  else storyScreen('Henry the Goblin’s circuit', player.name + ' drew the lead',
+    'Four contestants share Vice and its limited recruits, gear, shops, training, cars, and five lives. Explore for one minute, then fight a squad tournament. The circuit repeats three times; surviving contestants carry their people and health forward.',
     [['Drop into Vice', explore]]);
 }
 
+function outfitForId(id) {
+  let value = 0;
+  for (const character of String(id)) value = (value * 31 + character.charCodeAt(0)) >>> 0;
+  return value % 4;
+}
+function createResourceMarkers() {
+  const colors = { companion: '#ff70bd', loot: '#ffd181', vehicle: '#69eaff', shop: '#f6c85f',
+    training: '#c398ff', clinic: '#8ee6a5', hostile: '#ff7b67' };
+  resourceMarkers = competitionState.resources.map(resource => {
+    const group = new T.Group();
+    const color = colors[resource.type] || '#69eaff';
+    const stone = new T.Mesh(new T.OctahedronGeometry(resource.type === 'companion' ? .65 : .48, 0), gmat(color));
+    stone.position.y = 1.25;
+    group.add(stone);
+    const outline = new T.LineSegments(new T.EdgesGeometry(stone.geometry), new T.LineBasicMaterial({ color: '#fff4ff', transparent: true, opacity: .8 }));
+    outline.position.copy(stone.position);
+    group.add(outline);
+    const ring = new T.Mesh(new T.RingGeometry(.78, .9, 24), gmat(color));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = .1;
+    group.add(ring);
+    worldProp(group, resource.location.x, resource.location.z);
+    return { resourceId: resource.id, model: group, stone, ring };
+  });
+  updateResourceMarkers();
+}
+function updateResourceMarkers() {
+  if (!competitionState) return;
+  for (const marker of resourceMarkers) {
+    const resource = competitionState.resources.find(entry => entry.id === marker.resourceId);
+    if (!resource) continue;
+    const exhausted = resource.type === 'companion' || resource.type === 'loot' ? Boolean(resource.claimedBy)
+      : resource.type === 'vehicle' ? Boolean(resource.stolenBy)
+        : resource.type === 'shop' ? resource.stock.every(item => item.remaining <= 0)
+          : false;
+    marker.model.visible = !exhausted;
+    if (!marker.model.visible) continue;
+    marker.stone.rotation.y = reducedMotion ? 0 : clock * .42;
+    marker.stone.position.y = 1.15 + (reducedMotion ? 0 : Math.sin(clock * 1.7 + resource.location.x) * .13);
+  }
+}
+function syncRunFromCompetition() {
+  if (!competitionState || !run) return;
+  const contestant = competitionState.contestants.find(entry => entry.id === playerContestantId);
+  if (!contestant) return;
+  run.tournament = competitionState.tournament;
+  run.lives = contestant.lives;
+  run.wanted = contestant.inventory.wanted;
+  run.party = contestant.companions;
+  run.gear = { attack: 0, defense: 0, support: 0, power: 0, maxHp: 0,
+    items: Object.values(contestant.equipment).filter(Boolean).map(item => item.name) };
+  for (const item of Object.values(contestant.equipment).filter(Boolean)) {
+    for (const stat of ['attack', 'defense', 'support', 'power', 'maxHp']) run.gear[stat] += item[stat] || 0;
+  }
+  player.hp = contestant.hp;
+  player.maxHp = contestant.maxHp;
+  player.ammo = contestant.combat.ammo;
+  player.reserve = contestant.combat.reserve;
+  player.focus = contestant.combat.focus;
+  player.medkits = contestant.inventory.items.filter(item => item.heal > 0).length;
+}
+function syncCompetitionActors({ battlePositions = false } = {}) {
+  if (!competitionState || !player) return;
+  syncRunFromCompetition();
+  for (const contestant of competitionState.contestants) {
+    let lead = contestantActors.get(contestant.id);
+    if (!lead) {
+      const outfit = LEADS.findIndex(entry => entry.name.toLowerCase() === contestant.lead);
+      lead = actor(LEADS[outfit].name, contestant.isPlayer ? 'player' : 'rival', outfit, contestant.location, contestant.hp);
+      Object.assign(lead, { competitorId: contestant.id, fighterId: contestant.id + ':lead' });
+      contestantActors.set(contestant.id, lead);
+    }
+    lead.hp = contestant.hp;
+    lead.maxHp = contestant.maxHp;
+    lead.model.visible = contestant.status === 'active' && contestant.lives > 0;
+    if (!battlePositions && mode !== 'battle') {
+      if (lead !== player || !player.car) {
+        lead.x = contestant.location.x; lead.z = contestant.location.z;
+      }
+    }
+    const offsets = [[-.7, .25], [.7, .25], [0, 1.05]];
+    contestant.companions.forEach((member, index) => {
+      let companion = companionActors.get(contestant.id + ':' + member.id);
+      if (!companion) {
+        companion = actor(member.name, 'companion', outfitForId(member.id), { x: lead.x, z: lead.z }, member.hp, member.type, member.type === 'Impact' ? 'Void' : 'Impact');
+        Object.assign(companion, { competitorId: contestant.id, fighterId: contestant.id + ':' + member.id, companionId: member.id });
+        companionActors.set(contestant.id + ':' + member.id, companion);
+      }
+      companion.hp = member.hp; companion.maxHp = member.maxHp;
+      companion.model.visible = lead.model.visible && member.hp > 0;
+      const [dx, dz] = offsets[index] || [0, 0];
+      if (!battlePositions && mode !== 'battle') { companion.x = lead.x + dx; companion.z = lead.z + dz; }
+    });
+  }
+  for (const [key, companion] of companionActors) {
+    const [ownerId, companionId] = key.split(':');
+    if (!competitionState.contestants.find(person => person.id === ownerId)?.companions.some(member => member.id === companionId)) companion.model.visible = false;
+  }
+  updateResourceMarkers();
+}
+
 const OBJECTIVES = {
-  taxi: ['Act II · Vice', 'Steal the yellow taxi'],
-  drive: ['Act II · Vice', 'Drive north to the intersection'],
-  meet: ['Act III · A familiar voice', 'Find your friend at the crosswalk'],
-  engine: ['Act IV · Convergence', 'Reach the Reality Engine'],
+  preparation: ['VICE · PREPARATION', 'Build your squad before the clock runs out'],
   tournament: ['Henry the Goblin’s circuit', 'Win the remaining-health match']
 };
+function resourceAvailable(resource) {
+  if (resource.type === 'companion' || resource.type === 'loot') return !resource.claimedBy;
+  if (resource.type === 'vehicle') return !resource.stolenBy || resource.stolenBy === playerContestantId;
+  if (resource.type === 'shop') return resource.stock.some(item => item.remaining > 0);
+  if (resource.type === 'clinic') return !resource.restedBy.includes(playerContestantId + ':' + competitionState.tournament);
+  if (resource.type === 'training') return !resource.trainedBy.includes(playerContestantId + ':' + competitionState.tournament);
+  if (resource.type === 'hostile') return resource.cooldownUntil <= competitionState.tick && !(resource.engagedBy || []).includes(playerContestantId + ':' + competitionState.tournament);
+  return false;
+}
+function nearestResource(maxDistance = Infinity) {
+  return competitionState?.resources.filter(resourceAvailable)
+    .map(resource => ({ resource, distance: gap(player, resource.location) }))
+    .filter(entry => entry.distance <= maxDistance)
+    .sort((a, b) => a.distance - b.distance || a.resource.id.localeCompare(b.resource.id))[0]?.resource || null;
+}
 function objectivePoint() {
-  if (run.stage === 'taxi') return taxi;
-  if (run.stage === 'drive') return CHECKPOINT;
-  if (run.stage === 'meet') return MEETING;
+  if (run.stage === 'preparation') return nearestResource()?.location || ENGINE;
   return ENGINE;
 }
 function explore() {
@@ -418,6 +549,63 @@ function explore() {
   updateVisibility();
   updateHud();
   syncAudio();
+}
+function renderDevPanel() {
+  if (!devMode || !competitionState || !playerContestantId) return;
+  setVisible('devPanel', !devPanelHidden);
+  setVisible('devRestore', devPanelHidden);
+  const contestant = competitionState.contestants.find(entry => entry.id === playerContestantId);
+  $('devPhase').textContent = competitionState.phase.toUpperCase();
+  $('devState').textContent = JSON.stringify({ seed: competitionState.seed, tick: competitionState.tick,
+    phase: competitionState.phase, tournament: competitionState.tournament,
+    preparationTicks: competitionState.preparation?.ticksRemaining,
+    player: contestant?.id, lives: contestant?.lives,
+    contestants: competitionState.contestants.map(entry => ({ lead: entry.lead, hp: entry.hp, lives: entry.lives, companions: entry.companions.map(member => member.id), items: entry.inventory.items.map(item => item.id) }))
+  }, null, 1);
+  if (window.__CUBE_DEV__) window.__CUBE_DEV__.state = JSON.parse(JSON.stringify(competitionState));
+}
+function devAdvanceTime(ticks = 60) {
+  if (competitionState?.phase !== 'preparation') return;
+  const count = Math.max(1, Math.floor(ticks));
+  const result = CubeCompetitionAI.advancePreparation(competitionState, count, CubeCompetition);
+  competitionState = result.state;
+  run.time += count;
+  prepFraction = 0;
+  syncCompetitionActors();
+  if (competitionState.preparation.ticksRemaining === 0) beginCompetitionTournament();
+  else updateHud();
+  renderDevPanel();
+}
+function devInteractNearest() {
+  if (competitionState?.phase !== 'preparation') return;
+  const resource = nearestResource();
+  if (!resource) return;
+  const contestant = competitionState.contestants.find(entry => entry.id === playerContestantId);
+  const speed = contestant.inventory.vehicleId ? competitionState.rules.vehicleSpeed : competitionState.rules.walkSpeed;
+  const elapsed = gap(contestant.location, resource.location) / speed + .1;
+  const travel = CubeCompetition.moveContestant(competitionState, playerContestantId, resource.location, elapsed);
+  if (travel.events[0]?.type === 'ActionRejected') { say(travel.events[0].reason); return; }
+  competitionState = travel.state;
+  player.x = resource.location.x; player.z = resource.location.z;
+  syncCompetitionActors();
+  interactResource(resource);
+}
+function devResolveRound() {
+  if (battle?.domain && battle.resolving) battle.resolving = false;
+  resolveCompetitionRound();
+  renderDevPanel();
+  return { phase: competitionState?.phase, tournament: competitionState?.tournament,
+    round: competitionState?.tournamentState?.round, championId: competitionState?.championId };
+}
+if (devMode) {
+  window.__CUBE_DEV__ = {
+    getState: () => JSON.parse(JSON.stringify(competitionState)),
+    start: seed => startRun(seed, true),
+    advanceTime: devAdvanceTime,
+    resolveRound: devResolveRound,
+    interactNearest: devInteractNearest,
+    get playerId() { return playerContestantId; }
+  };
 }
 function updateVisibility() {
   const playable = mode === 'explore' || mode === 'battle';
@@ -431,6 +619,8 @@ function updateVisibility() {
   setVisible('pause', paused);
   setVisible('results', mode === 'results');
   setVisible('touch', useTouch && mode === 'explore' && !paused);
+  setVisible('devPanel', devMode && !devPanelHidden);
+  setVisible('devRestore', devMode && devPanelHidden);
   setVisible('brakeTouch', Boolean(player?.car));
   setVisible('sprintTouch', !player?.car);
   $('touchToggle').setAttribute('aria-pressed', useTouch);
@@ -458,12 +648,27 @@ function stopCar() {
   const side = { x: -direction.z, z: direction.x };
   const exits = [2, -2].map(d => capPoint({ x: c.x + side.x * d, z: c.z + side.z * d }));
   const exit = exits.find(p => !hitsSolid(p.x, p.z, 0, player.r)) || c;
+  const travel = CubeCompetition.moveContestant(competitionState, playerContestantId, exit, 1);
+  if (travel.events.some(event => event.type === 'ContestantMoved')) competitionState = travel.state;
   Object.assign(player, { x: exit.x, z: exit.z, car: null, yaw: c.yaw });
   camYaw = c.yaw;
   syncAudio();
 }
 function eligibleCar() {
-  return vehicles.find(c => c !== patrol && gap(player, c) < 3.8 && (run.stage !== 'taxi' || c === taxi));
+  return vehicles.find(c => c !== patrol && gap(player, c) < 3.8 &&
+    (!c.resourceId || !competitionState.resources.find(resource => resource.id === c.resourceId)?.stolenBy ||
+      competitionState.resources.find(resource => resource.id === c.resourceId)?.stolenBy === playerContestantId));
+}
+function boardVehicle(vehicle) {
+  const travel = CubeCompetition.moveContestant(competitionState, playerContestantId, { x: vehicle.x, z: vehicle.z }, 1);
+  if (travel.events.some(event => event.type === 'ActionRejected')) { say(travel.events[0].reason); return false; }
+  competitionState = travel.state;
+  vehicle.stolen = true;
+  player.car = vehicle;
+  player.x = vehicle.x; player.z = vehicle.z;
+  camYaw = vehicle.yaw;
+  syncCompetitionActors();
+  return true;
 }
 function useVehicle() {
   if (mode !== 'explore' || paused) return;
@@ -474,19 +679,17 @@ function useVehicle() {
   }
   const c = eligibleCar();
   if (!c) { say('Get closer to a parked car.'); return; }
-  player.car = c;
-  player.x = c.x; player.z = c.z;
-  camYaw = c.yaw;
-  if (!c.stolen) {
-    c.stolen = true;
-    run.wanted = Math.max(1, run.wanted);
-    if (c === taxi && run.stage === 'taxi') {
-      run.stage = 'drive';
-      run.radio = 'Brendan: Driver called it in. Keep north. Patrol’s coming from the other side.';
-      Sfx.siren();
+  const resource = competitionState.resources.find(entry => entry.id === c.resourceId);
+  if (resource && !resource.stolenBy) {
+    applyPlayerPreparationAction({ action: 'steal-vehicle', resourceId: resource.id });
+    if (competitionState.contestants.find(entry => entry.id === playerContestantId).inventory.vehicleId === resource.id) {
+      boardVehicle(c);
     }
-    say(c.name + ' stolen. Police alerted.');
+    return;
   }
+  if (resource?.stolenBy !== playerContestantId) { say('Another contestant already claimed that car.'); return; }
+  boardVehicle(c);
+  say(c.name + ' is your ride.');
   updateVisibility(); updateHud(); syncAudio();
 }
 
@@ -560,120 +763,300 @@ function advanceStorm(dt) {
 }
 
 function interaction() {
-  if (!run || player.car && run.stage !== 'drive' && run.stage !== 'engine') return null;
-  if (run.stage === 'drive' && gap(player, CHECKPOINT) < 14) return { label: 'Approach the crossing', act: checkpointBattle };
-  if (run.stage === 'meet' && gap(player, MEETING) < 4.6) return { label: 'Talk to ' + friend.name, act: meetFriend };
-  if (run.stage === 'engine' && gap(player, ENGINE) < 6) return { label: 'Enter the Reality Engine', act: convergence };
-  const vendor = actors.find(a => a.vendor);
-  if (!player.car && !run.vendorUsed && gap(player, vendor) < 4) return { label: 'Talk to Mara', act: vendorScene };
-  const c = !player.car && eligibleCar();
-  if (c && c === taxi && run.stage === 'taxi') return { label: 'Steal the taxi', act: useVehicle };
+  if (!run || run.stage !== 'preparation' || player.car) return null;
+  const resource = nearestResource(competitionState.rules.interactionRange);
+  if (!resource) return null;
+  const action = () => interactResource(resource);
+  if (resource.type === 'companion') return { label: 'Recruit ' + resource.name, act: action };
+  if (resource.type === 'loot') return { label: 'Claim ' + resource.name, act: action };
+  if (resource.type === 'shop') return { label: 'Shop with Mara', act: action };
+  if (resource.type === 'training') return { label: 'Train at the Frisco Dojo', act: action };
+  if (resource.type === 'clinic') return { label: 'Rest at Vice Urgent Care', act: action };
+  if (resource.type === 'vehicle') return { label: resource.stolenBy === playerContestantId ? 'Enter your ' + resource.name : 'Steal ' + resource.name, act: () => resource.stolenBy === playerContestantId ? useVehicle() : action() };
+  if (resource.type === 'hostile') return { label: 'Challenge ' + resource.name, act: action };
   return null;
 }
 function interact() {
   if (mode === 'explore' && !paused) interaction()?.act();
 }
-function vendorScene() {
-  storyScreen('Vice · Corner shop', 'Mara', '“Take the first aid kit. Anyone borrowing my taxi can do me one favor and bring it back in one piece.”', [
-    ['Take the kit and spare rounds', () => {
-      player.medkits++; player.reserve += 4; run.vendorUsed = true; explore(); say('First aid kit and 4 rounds received.');
-    }]
-  ]);
+function applyPlayerPreparationAction(choice) {
+  if (competitionState.phase !== 'preparation') return;
+  const result = CubeCompetition.applyPreparation(competitionState, { contestantId: playerContestantId, ...choice });
+  competitionState = result.state;
+  const event = result.events[0];
+  if (event?.type === 'ActionRejected') { say(event.reason); return; }
+  syncCompetitionActors();
+  updateHud();
+  if (event?.type === 'VehicleStolen') { Sfx.siren(); say('Police alerted. Keep moving.'); }
+  else if (event?.type === 'CompanionRecruited') say('Recruited ' + competitionState.contestants.find(person => person.id === playerContestantId).companions.at(-1).name + '.');
+  else if (event?.type === 'LootClaimed') say('Claimed ' + competitionState.resources.find(resource => resource.id === event.resourceId).name + '.');
+  else if (event?.type === 'ItemPurchased') say('Bought a field item for $' + event.cost + '.');
+  else if (event?.type === 'TrainingCompleted') say('Training complete. Lead is now Lv.' + event.level + '.');
+  else if (event?.type === 'SquadRecovered') say('The clinic treated your squad.');
+  else if (event?.type === 'EncounterWon') say('Street encounter won. +$' + event.reward + '.');
+  else if (event?.type === 'EncounterLost') say('The encounter cost HP, ammo, and cash.');
+  renderDevPanel();
 }
-function meetFriend() {
-  storyScreen('Act III · A familiar voice', friend.name, LEADS[friend.outfit].radio + ' “That rival behind the barrier is between me and the ladder. Can you cover me?”', [
-    ['Stay and help', helpBattle],
-    ['Go ahead to the Engine', () => { friend.model.visible = false; unlockEngine('Brendan: Head east. The next safe circle is centered on that purple light.'); explore(); }]
-  ]);
+function interactResource(resource) {
+  if (resource.type === 'companion' || resource.type === 'loot') {
+    applyPlayerPreparationAction({ action: 'claim', resourceId: resource.id });
+  } else if (resource.type === 'vehicle') {
+    if (resource.stolenBy === playerContestantId) { useVehicle(); return; }
+    applyPlayerPreparationAction({ action: 'steal-vehicle', resourceId: resource.id });
+    if (competitionState.contestants.find(entry => entry.id === playerContestantId).inventory.vehicleId === resource.id) {
+      const vehicle = vehicles.find(entry => entry.resourceId === resource.id);
+      boardVehicle(vehicle);
+    }
+  } else if (resource.type === 'training') {
+    applyPlayerPreparationAction({ action: 'train', resourceId: resource.id, targetId: 'lead' });
+  } else if (resource.type === 'clinic') {
+    applyPlayerPreparationAction({ action: 'rest', resourceId: resource.id });
+  } else if (resource.type === 'hostile') {
+    applyPlayerPreparationAction({ action: 'engage', resourceId: resource.id });
+  } else if (resource.type === 'shop') {
+    const contestant = competitionState.contestants.find(entry => entry.id === playerContestantId);
+    const fieldKit = resource.stock.find(item => item.itemId === 'field-kit' && item.remaining > 0);
+    const ammoBox = resource.stock.find(item => item.itemId === 'ammo-box' && item.remaining > 0);
+    const itemId = contestant.hp / contestant.maxHp < .72 && fieldKit && contestant.inventory.currency >= fieldKit.cost
+      ? 'field-kit' : 'ammo-box';
+    applyPlayerPreparationAction({ action: 'buy', resourceId: resource.id, itemId });
+  }
 }
-function unlockEngine(text) {
-  run.stage = 'engine';
-  run.radio = text;
+function advancePreparationClock(dt) {
+  prepFraction += dt;
+  while (prepFraction >= 1 && competitionState.phase === 'preparation') {
+    prepFraction -= 1;
+    const result = CubeCompetitionAI.advancePreparation(competitionState, 1, CubeCompetition);
+    competitionState = result.state;
+    run.time++;
+    if (result.events.some(event => event.type === 'PoliceEncounter')) say('Vice Patrol caught a rival on the stolen ride.');
+    syncCompetitionActors();
+    if (competitionState.preparation.ticksRemaining === 0) {
+      beginCompetitionTournament();
+      return;
+    }
+  }
 }
-function convergence() {
-  stopCar();
-  run.tournament = 1;
-  prepareTournament();
-}
-function prepareTournament() {
-  if (!run || run.lives <= 0) { finish(false, 'The tournament desk'); return; }
-  mode = 'prep'; paused = false;
-  clearInput(); unlock(); syncAudio();
-  prepDraft = {
-    loot: tournamentLootOffers(), lootChoice: null,
-    partyOffers: run.party.length < MAX_PARTY
-      ? drawParty(3, run.party.map(member => member.name)).map(member => ({ kind: 'recruit', member }))
-      : run.party.map(member => ({ kind: 'upgrade', member }))
-  };
-  $('prepLabel').textContent = 'Henry the Goblin’s Vice Circuit · ' + run.tournament + ' of ' + MAX_TOURNAMENTS;
-  $('prepTitle').textContent = 'Prepare for Tournament ' + run.tournament;
-  const lastResult = run.lastTournamentSummary ? run.lastTournamentSummary + ' ' : '';
-  $('prepIntro').textContent = lastResult + (run.tournament === 1
-    ? 'Henry the Goblin challenges Vice to a three-tournament circuit for his goblet. Pick one loot drop and recruit a companion. Each five-turn match goes to the squad with the most health.'
-    : 'Pick one loot drop and recruit or train one companion. Your five-life pool carries across the circuit; a knockout costs one life and ends your match.');
-  renderPrep();
-  updateVisibility();
-  $('prepStart').focus();
-}
-function renderPrep() {
-  if (!prepDraft) return;
-  const partyNames = run.party.map(member => member.name + ' Lv.' + member.level + ' · ' + member.move);
-  $('prepStatus').textContent = 'Lead: ' + player.name + ' · Party (' + run.party.length + '/' + MAX_PARTY + '): ' + partyNames.join(' / ') +
-    ' · Gear: ' + (run.gear.items.length ? run.gear.items.join(', ') : 'street kit') + ' · Lives: ' + run.lives + '/' + MAX_LIVES;
-  const lootButtons = prepDraft.loot.map((item, i) => {
-    const button = battleButton(item.name, item.detail, () => { prepDraft.lootChoice = i; renderPrep(); });
-    button.setAttribute('aria-pressed', prepDraft.lootChoice === i);
-    return button;
-  });
-  $('lootOptions').replaceChildren(...lootButtons);
-  const partyButtons = prepDraft.partyOffers.map((choice, i) => {
-    const member = choice.member;
-    const name = choice.kind === 'recruit' ? 'Recruit ' + member.name : 'Train ' + member.name + ' to Lv.' + (member.level + 1);
-    const detail = member.source + ' · ' + member.move + ' · ' + member.role +
-      (choice.kind === 'upgrade' ? ' · +3 party damage' : ' · joins your squad');
-    const button = battleButton(name, detail, () => { prepDraft.partyChoice = i; renderPrep(); });
-    button.setAttribute('aria-pressed', prepDraft.partyChoice === i);
-    return button;
-  });
-  $('partyOptions').replaceChildren(...partyButtons);
-  $('prepStart').disabled = prepDraft.lootChoice == null || prepDraft.partyChoice == null;
-  $('prepStart').textContent = 'Enter Tournament ' + run.tournament;
-}
-function commitPrep() {
-  if (!prepDraft || prepDraft.lootChoice == null || prepDraft.partyChoice == null) return;
-  const loot = prepDraft.loot[prepDraft.lootChoice];
-  for (const stat of ['attack', 'defense', 'support', 'power', 'maxHp']) run.gear[stat] += loot[stat] || 0;
-  if (loot.reserve) player.reserve += loot.reserve;
-  if (loot.medkits) player.medkits += loot.medkits;
-  run.gear.items.push(loot.name);
-  const choice = prepDraft.partyOffers[prepDraft.partyChoice];
-  if (choice.kind === 'recruit') run.party.push({ ...choice.member, level: 1 });
-  else choice.member.level++;
-  prepDraft = null;
-  startTournament();
-}
-function startTournament() {
-  player.maxHp = 100 + run.gear.maxHp;
-  player.hp = player.maxHp;
-  player.focus = 5; player.ammo = 5; player.reserve = Math.max(player.reserve, 6);
-  const spots = [{ x: 44, z: -5 }, { x: 54, z: -.1 }, { x: 47, z: 6 }];
-  const weaknesses = ['Mirror', 'Pulse', 'Void', 'Impact'];
-  for (const a of actors) if (a !== player) a.model.visible = false;
-  const opponents = LEADS.flatMap((lead, i) => i === player.outfit ? [] : [{ lead, i }]).map(({ lead, i }, slot) => {
-    const rival = actor(lead.name, 'lead', i, spots[slot], 100, lead.type, weaknesses[i]);
-    rival.party = drawParty(MAX_PARTY);
-    rival.gear = { attack: 2 + run.tournament, defense: run.tournament - 1, support: 2 + run.tournament };
-    return rival;
-  });
-  run.contestants = [player, ...opponents];
-  const lanes = [
-    lane('West stairs', 42, 0), lane('Cube dais', 47, -2.7),
-    lane('Cover wall', 52.5, 3.45, true), lane('North stairs', 47, 3.5)
-  ];
+
+function beginCompetitionTournament() {
+  if (competitionState.phase !== 'preparation') return;
+  const started = CubeCompetition.beginTournament(competitionState);
+  competitionState = started.state;
+  if (competitionState.phase === 'complete') { finishCompetitionCircuit(); return; }
   run.stage = 'tournament';
-  run.radio = 'Brendan: The rules are simple. Three squads, five turns, most health takes the round.';
-  beginBattle('Henry’s Goblet · Tournament ' + run.tournament, opponents, lanes,
-    () => completeTournament(player, false), 'Three rival squads are in. Party moves resolve automatically each turn.', true, true);
+  run.radio = 'One lead command per squad. Companions act automatically. Lowest remaining squad health is the target; the last squad standing wins.';
+  const positions = competitionState.tournamentState.positions;
+  const opponents = competitionState.tournamentState.squads.filter(squad => squad.contestantId !== playerContestantId)
+    .map(squad => contestantActors.get(squad.contestantId)).filter(Boolean);
+  const firstPosition = competitionState.tournamentState.squads.find(squad => squad.contestantId === playerContestantId)?.positionId;
+  const startIndex = Math.max(0, positions.findIndex(position => position.id === firstPosition));
+  beginBattle('Henry’s Goblet · Tournament ' + competitionState.tournament, opponents, positions, () => {},
+    'Four persistent squads enter. Every command advances one shared round.', false, true);
+  battle.domain = true;
+  battle.place = startIndex;
+  battle.positions = positions;
+  battle.round = 1;
+  syncCompetitionBattleScene();
+  const playerActive = battle.playerActive;
+  if (!playerActive) scheduleCompetitionSpectatorRound();
+  if (devMode) renderDevPanel();
+}
+
+function syncCompetitionBattleScene() {
+  if (!battle?.tournament || !competitionState?.tournamentState) return;
+  syncRunFromCompetition();
+  const tournament = competitionState.tournamentState;
+  const activeIds = new Set(tournament.squads.map(squad => squad.contestantId));
+  for (const companion of companionActors.values()) companion.model.visible = false;
+  for (const contestant of competitionState.contestants) {
+    const lead = contestantActors.get(contestant.id);
+    if (lead) lead.model.visible = activeIds.has(contestant.id);
+  }
+  for (const actorEntry of actors) {
+    if (actorEntry.kind === 'civilian' || actorEntry === patrol) actorEntry.model.visible = false;
+  }
+  for (const squad of tournament.squads) {
+    const position = tournament.positions.find(entry => entry.id === squad.positionId) || tournament.positions[0];
+    const lead = contestantActors.get(squad.contestantId);
+    if (!lead) continue;
+    const contestant = competitionState.contestants.find(entry => entry.id === squad.contestantId);
+    const fighter = squad.fighters.find(entry => entry.isLead);
+    lead.x = position.x; lead.z = position.z; lead.hp = fighter.hp; lead.maxHp = fighter.maxHp;
+    lead.weakness = fighter.weakness; lead.known = Boolean(fighter.known);
+    lead.model.visible = contestant.status === 'active' || squad.status === 'eliminated';
+    const offsets = [[-.72, .22], [.72, .22], [0, 1.08]];
+    squad.fighters.filter(entry => !entry.isLead).forEach((member, index) => {
+      let companion = companionActors.get(squad.contestantId + ':' + member.characterId);
+      if (!companion) {
+        companion = actor(member.name, 'companion', outfitForId(member.characterId), { x: lead.x, z: lead.z }, member.hp, member.type, member.weakness);
+        Object.assign(companion, { competitorId: squad.contestantId, fighterId: member.id, companionId: member.characterId });
+        companionActors.set(squad.contestantId + ':' + member.characterId, companion);
+      }
+      companion.x = position.x + offsets[index][0]; companion.z = position.z + offsets[index][1];
+      companion.hp = member.hp; companion.maxHp = member.maxHp; companion.weakness = member.weakness;
+      companion.model.visible = member.hp > 0 || squad.status === 'eliminated';
+    });
+    const equipment = Object.values(contestant.equipment).filter(Boolean);
+    lead.party = contestant.companions;
+    lead.gear = {
+      attack: equipment.reduce((sum, item) => sum + (item.attack || 0), 0) + (contestant.progression.attackBonus || 0),
+      defense: equipment.reduce((sum, item) => sum + (item.defense || 0), 0),
+      support: equipment.reduce((sum, item) => sum + (item.support || 0), 0)
+    };
+  }
+  battle.enemies = tournament.squads.filter(squad => squad.contestantId !== playerContestantId)
+    .map(squad => contestantActors.get(squad.contestantId)).filter(Boolean);
+  battle.target = battle.enemies.includes(battle.target) && battle.target.hp > 0 ? battle.target : liveTargets()[0];
+  const playerSquad = tournament.squads.find(squad => squad.contestantId === playerContestantId);
+  battle.playerActive = playerSquad?.status === 'active';
+  battle.spectating = !battle.playerActive;
+  battle.round = tournament.round;
+  if (playerSquad) {
+    const position = tournament.positions.find(entry => entry.id === playerSquad.positionId);
+    battle.place = Math.max(0, tournament.positions.indexOf(position));
+  }
+  const aiActions = CubeCompetitionAI.planTournamentActions(competitionState, [playerContestantId]);
+  for (const squad of tournament.squads) {
+    if (squad.contestantId === playerContestantId) continue;
+    const rival = contestantActors.get(squad.contestantId);
+    const intent = aiActions[squad.contestantId];
+    if (!rival || !intent) continue;
+    const contestant = competitionState.contestants.find(entry => entry.id === squad.contestantId);
+    const leadFighter = squad.fighters.find(entry => entry.isLead);
+    const powerBonus = Object.values(contestant?.equipment || {}).filter(Boolean)
+      .reduce((sum, item) => sum + (item.power || 0), 0);
+    rival.intentType = intent.type === 'guard' ? 'Guard' : intent.type === 'skill' ? leadFighter?.skill?.type || 'Impact'
+      : intent.type === 'shoot' ? 'Gun' : intent.attackType || 'Impact';
+    rival.intentDamage = intent.type === 'skill' ? (leadFighter?.skill?.power || 0) + (leadFighter?.attackBonus || 0) + powerBonus
+      : intent.type === 'shoot' ? 18 + (leadFighter?.attackBonus || 0)
+        : intent.type === 'strike' ? 20 + (leadFighter?.attackBonus || 0) : 0;
+    const targetSquad = tournament.squads.find(entry => entry.contestantId === intent.targetId);
+    rival.target = targetSquad ? contestantActors.get(targetSquad.contestantId) : rival;
+    squad.intents = { ...intent };
+  }
+  if (battle.target && battle.playerActive) {
+    battle.cameraFocusActor = player;
+    battle.cameraTargetActor = battle.target;
+    battle.cameraState = 'command';
+  } else {
+    battle.cameraFocusActor = liveTargets()[0] || player;
+    battle.cameraTargetActor = battle.cameraFocusActor?.target || battle.cameraFocusActor;
+    battle.cameraState = 'enemy';
+  }
+  updateResourceMarkers();
+  renderBattle();
+  updateHud();
+}
+
+function applyCompetitionEventVisuals(events) {
+  for (const event of events) {
+    if (event.type === 'DamageDealt') {
+      const target = [...contestantActors.values(), ...companionActors.values()].find(entry => entry.fighterId === event.fighterId);
+      const source = contestantActors.get(event.contestantId);
+      if (target) showDamage(target, event.amount, target === player);
+      if (source && target) attackFx(source, target, event.attackType === 'Gun' ? '#ffd181' : '#c398ff', event.attackType === 'Gun');
+      if (event.weakness) { showBattleBanner('WEAKNESS!'); Sfx.hit(true); }
+    } else if (event.type === 'CompanionHealed' || event.type === 'SquadHealed') {
+      const target = [...contestantActors.values(), ...companionActors.values()].find(entry => entry.fighterId === event.targetId || entry.fighterId === event.fighterId);
+      if (target) showDamage(target, -event.amount);
+    } else if (event.type === 'FighterKnockedOut' || event.type === 'ContestantKnockedOut') {
+      Sfx.elim();
+      if (event.type === 'ContestantKnockedOut') showBattleBanner('SQUAD KNOCKED OUT · ' + event.livesRemaining + ' LIVES');
+    } else if (event.type === 'CubePowerActivated') showBattleBanner('CUBE POWER');
+  }
+}
+
+function resolveCompetitionRound(playerAction = null) {
+  if (!battle?.domain || competitionState.phase !== 'tournament' || battle.resolving) return;
+  const excluded = playerAction ? [playerContestantId] : [];
+  const actions = CubeCompetitionAI.planTournamentActions(competitionState, excluded);
+  if (playerAction) actions[playerContestantId] = playerAction;
+  const result = CubeCompetition.resolveTournament(competitionState, actions);
+  if (result.events[0]?.type === 'ActionRejected') {
+    say(result.events[0].reason);
+    battle.resolving = false;
+    renderBattle();
+    return;
+  }
+  competitionState = result.state;
+  applyCompetitionEventVisuals(result.events);
+  syncCompetitionBattleScene();
+  if (competitionState.phase === 'preparation') { finishCompetitionMatch(); return; }
+  if (competitionState.phase === 'complete') { finishCompetitionCircuit(); return; }
+  const summary = result.events.filter(event => ['DamageDealt', 'WeaknessRevealed', 'ContestantKnockedOut', 'SquadGuarded', 'CompanionHealed'].includes(event.type));
+  battle.log = summary.slice(0, 4).map(event => {
+    if (event.type === 'DamageDealt') return event.targetContestantId.toUpperCase() + ' −' + event.amount + (event.weakness ? ' · WEAKNESS' : '');
+    if (event.type === 'WeaknessRevealed') return event.targetContestantId.toUpperCase() + ' WEAK TO ' + event.weakness.toUpperCase();
+    if (event.type === 'ContestantKnockedOut') return event.contestantId.toUpperCase() + ' LOST A LIFE';
+    if (event.type === 'CompanionHealed') return event.companionId + ' healed ' + event.amount;
+    return event.contestantId.toUpperCase() + ' GUARDED';
+  }).join('  ·  ') || 'Squads repositioned.';
+  battle.resolving = false;
+  battle.actions = 1;
+  battle.moved = false;
+  if (!battle.playerActive) scheduleCompetitionSpectatorRound();
+  else renderBattle();
+  renderDevPanel();
+}
+
+function scheduleCompetitionSpectatorRound() {
+  if (!battle?.domain) return;
+  battle.resolving = true;
+  battle.spectating = true;
+  battle.cameraTimer = reducedMotion ? .08 : .35;
+  battle.resolveIn = reducedMotion ? .08 : .35;
+  battle.cameraState = 'enemy';
+  battle.cameraFocusActor = liveTargets()[0] || player;
+  battle.cameraTargetActor = battle.cameraFocusActor?.target || battle.cameraFocusActor;
+  renderBattle();
+}
+
+function finishCompetitionMatch() {
+  const result = competitionState.lastTournament;
+  const winner = competitionState.contestants.find(entry => entry.id === result?.winnerId);
+  run.lastTournamentSummary = 'Tournament ' + (result?.number || competitionState.tournament) + ': ' +
+    (winner ? winner.lead[0].toUpperCase() + winner.lead.slice(1) + ' won.' : 'no squad survived.');
+  battle = null;
+  mode = 'explore';
+  run.stage = 'preparation';
+  const playerState = competitionState.contestants.find(entry => entry.id === playerContestantId);
+  syncCompetitionActors();
+  renderDevPanel();
+  if (competitionState.phase === 'complete') { finishCompetitionCircuit(); return; }
+  if (playerState.status !== 'active' || playerState.lives <= 0) {
+    run.radio = 'You are out, but Vice continues. ' + run.lastTournamentSummary;
+    say(run.radio);
+    updateVisibility(); updateHud();
+    clearTimeout(run.spectatorTimer);
+    run.spectatorTimer = setTimeout(() => {
+      if (!competitionState || competitionState.phase !== 'preparation') return;
+      competitionState = CubeCompetitionAI.advancePreparation(competitionState, competitionState.preparation.ticksRemaining, CubeCompetition).state;
+      syncCompetitionActors();
+      beginCompetitionTournament();
+    }, reducedMotion ? 120 : 900);
+    return;
+  }
+  run.radio = run.lastTournamentSummary + ' Rebuild your squad in Vice before the next round.';
+  explore(); say(run.radio);
+}
+
+function finishCompetitionCircuit() {
+  const outcome = CubeCompetition.chooseChampion(competitionState);
+  const champion = competitionState.contestants.find(entry => entry.id === outcome.championId);
+  const playerState = competitionState.contestants.find(entry => entry.id === playerContestantId);
+  battle = null; paused = false; mode = 'results'; run.stage = 'tournament';
+  clearInput(); unlock(); syncAudio(); updateVisibility();
+  const won = champion?.id === playerContestantId;
+  $('resultLabel').textContent = won ? 'Circuit champion · 3 tournaments' : playerState.lives <= 0 ? 'Eliminated · Out of lives' : 'Circuit complete';
+  $('resultTitle').textContent = champion ? champion.lead[0].toUpperCase() + champion.lead.slice(1) + (won ? ' wins Henry the Goblet' : ' takes Henry the Goblet') : 'Henry keeps the goblet';
+  $('resultText').textContent = champion
+    ? (won ? 'You survived Vice’s three tournaments. Henry the Goblin hands your squad the goblet.' : champion.lead[0].toUpperCase() + champion.lead.slice(1) + ' won by tournament results, circuit points, remaining health, and lives.')
+    : 'No contestant retained a life. Henry the Goblin keeps Henry the Goblet.';
+  $('resultStats').textContent = outcome.leaderboard.map(entry => entry.rank + '. ' + entry.lead[0].toUpperCase() + entry.lead.slice(1) +
+    ' · ' + entry.wins + ' wins · ' + entry.points + ' pts · ' + entry.lives + ' lives').join('  /  ') || 'No surviving contestants';
+  $('againBtn').textContent = 'Play again';
+  $('againBtn').focus();
+  renderDevPanel();
 }
 
 // Encounters share a round clock. Exploring advances it continuously, while choosing
@@ -813,9 +1196,9 @@ function pickIntents() {
     a.intentDamage = (a.kind === 'lead' ? 13 : a.kind === 'police' ? 10 : 11) + (battle.round + i) % 3 * 2 + squadBonus;
   });
 }
-function isNear(a) { return gap(player, a) <= 4.4; }
+function isNear(a) { return Boolean(a && gap(player, a) <= (battle?.domain ? 8.5 : 4.4)); }
 function moveInBattle(index) {
-  if (battle.resolving || battle.moved || index === battle.place) return;
+  if (battle.resolving || battle.moved || !battle.playerActive && battle.domain || index === battle.place) return;
   moveTo(player, battle.positions[index]);
   battle.place = index;
   battle.moved = true;
@@ -945,7 +1328,7 @@ const COMMANDS = [
   { name: 'Shoot', help: () => (18 + run.gear.attack) + ' Gun · ' + player.ammo + '/5 rounds', use: shoot, can: () => player.ammo > 0 },
   { name: 'Strike', help: a => isNear(a) ? '20 Impact' : 'Move closer first', use: strike, can: isNear },
   { name: 'Read', help: () => 'Reveal target weakness', use: a => { a.known = true; battle.log = a.name + ' is weak to ' + a.weakness + '.'; },
-    can: a => !a.known },
+    can: a => Boolean(a && !a.known) },
   { name: 'Cube power', label: () => LEADS[player.outfit].skill, help: () => LEADS[player.outfit].help + ' · +' + run.gear.power + ' gear damage · ' + player.focus + ' Focus',
     use: usePower, can: () => player.focus > 0 },
   { name: 'Reload', help: () => player.reserve + ' spare rounds', use: () => {
@@ -953,7 +1336,7 @@ const COMMANDS = [
     battle.log = 'Reloaded ' + count + ' rounds.';
   }, can: () => player.ammo < 5 && player.reserve > 0 },
   { name: 'Guard', help: () => 'Halve damage this round', use: () => { battle.guarding = true; battle.log = 'Guard up.'; }, can: () => !battle.guarding },
-  { name: 'First aid', help: () => 'Restore 40 HP · ' + player.medkits + ' left', use: () => {
+  { name: 'First aid', help: () => 'Use a recovery item · ' + player.medkits + ' left', use: () => {
     player.medkits--; player.hp = Math.min(player.maxHp, player.hp + 40); battle.log = 'First aid used.';
   }, can: () => player.hp < player.maxHp && player.medkits > 0 },
   { name: 'Call friend', show: () => Boolean(run.assist), help: () => run.ally.name + ' hits and interrupts once', use: useAssist, can: target => target.outfit !== run.ally.outfit || target.kind !== 'lead' },
@@ -961,6 +1344,29 @@ const COMMANDS = [
 ];
 function command(definition) {
   if (mode !== 'battle' || paused || battle.resolving) return;
+  if (battle.domain) {
+    if (!battle.playerActive) return;
+    const type = { Shoot: 'shoot', Strike: 'strike', Read: 'read', 'Cube power': 'skill', Reload: 'reload', Guard: 'guard', 'First aid': 'heal' }[definition.name];
+    if (!type || !definition.can(battle.target)) return;
+    const playerState = competitionState.contestants.find(entry => entry.id === playerContestantId);
+    const action = { type, positionId: battle.positions[battle.place]?.id };
+    if (['shoot', 'strike', 'read', 'skill'].includes(type)) {
+      if (!battle.target) return;
+      action.targetId = battle.target.competitorId;
+    }
+    if (type === 'heal') {
+      const item = playerState.inventory.items.find(entry => entry.heal > 0);
+      if (!item) return;
+      action.itemId = item.id;
+      action.targetId = playerContestantId;
+    }
+    battle.cameraState = type === 'guard' ? 'command' : 'action';
+    battle.cameraFocusActor = player;
+    battle.cameraTargetActor = battle.target || player;
+    battle.cameraTimer = reducedMotion ? .08 : .28;
+    resolveCompetitionRound(action);
+    return;
+  }
   const target = battle.target;
   if (!target || target.hp <= 0 || !definition.can(target)) return;
   if (!definition.use) { enemyRound(); return; }
@@ -986,6 +1392,7 @@ function enemyRound() {
   current.resolveIn = reducedMotion ? .08 : .62;
 }
 function resolveRound() {
+  if (battle?.domain) { resolveCompetitionRound(); return; }
   const notes = [];
   resolvePartyActions(notes);
   for (const a of liveTargets()) {
@@ -1087,16 +1494,19 @@ function renderBattle() {
   battle.focusId = focusId;
   const setGroup = (id, buttons) => $(id).replaceChildren(...buttons);
   const waiting = battle.resolving;
+  const playerActive = !battle.domain || battle.playerActive;
   $('battleTitle').textContent = battle.title;
   $('battleAct').textContent = battle.tournament
     ? 'HENRY CIRCUIT · ' + run.tournament + '/' + MAX_TOURNAMENTS
     : battle.final ? 'ACT IV · CONVERGENCE' : 'VICE · ENCOUNTER';
   $('round').textContent = battle.tournament
-    ? 'TURN ' + battle.round + '/' + TOURNAMENT_TURNS + ' · ' + (waiting ? 'RIVALS ACTING' : battle.actions + ' ACTION' + (battle.actions === 1 ? '' : 'S'))
+    ? 'TURN ' + battle.round + '/' + (competitionState?.tournamentState?.maxRounds || TOURNAMENT_TURNS) + ' · ' +
+      (!playerActive ? 'SPECTATING' : waiting ? 'SQUADS ACTING' : '1 COMMAND')
     : 'ROUND ' + battle.round + ' · ' + (waiting ? 'RIVALS ACTING' : battle.actions + ' ACTION' + (battle.actions === 1 ? '' : 'S'));
   $('battleLog').textContent = battle.log;
   $('partyStatus').textContent = battle.tournament
-    ? run.party.map(member => member.name + ' · ' + member.move).join('  /  ') + '  ·  GEAR +' + run.gear.attack + ' ATK / ' + run.gear.defense + ' DEF'
+    ? run.party.map(member => member.name + ' ' + member.hp + '/' + member.maxHp + ' · ' + (member.skill?.name || member.move || member.role)).join('  /  ') +
+      (run.party.length ? '  ·  ' : '') + 'GEAR +' + run.gear.attack + ' ATK / ' + run.gear.defense + ' DEF'
     : run.ally ? 'CALL FRIEND · ' + run.ally.name : '';
   $('playerName').textContent = player.name;
   $('playerSkill').textContent = LEADS[player.outfit].skill;
@@ -1109,9 +1519,10 @@ function renderBattle() {
     battle.tournament ? 'LIVES ' + run.lives + '/' + MAX_LIVES : ''
   ].filter(Boolean).map(label => { const span = document.createElement('span'); span.textContent = label; return span; }));
   $('stormCombat').textContent = gap(player, ENGINE) > run.radius
-    ? 'STORM CLOSING · NEXT ROUND COSTS HP' : 'SAFE ZONE · ' + Math.ceil(run.radius) + ' M';
+    ? 'VICE CIRCLE · ' + Math.ceil(run.radius) + ' M' : 'VICE CIRCLE · ' + Math.ceil(run.radius) + ' M';
   setGroup('targets', liveTargets().map((a, i) => {
-    const intent = a.postponed ? 'INTERRUPTED' : a.intentType.toUpperCase() + ' ' + a.intentDamage + ' → ' + (a.target === player ? 'YOU' : a.target.name.toUpperCase());
+    const intent = a.intentType === 'Guard' ? 'GUARDING' : a.postponed ? 'INTERRUPTED' :
+      a.intentType.toUpperCase() + (a.intentDamage ? ' ' + a.intentDamage : '') + ' → ' + (a.target === player ? 'YOU' : a.target?.name?.toUpperCase() || 'RIVAL');
     const button = document.createElement('button');
     button.dataset.battleControl = 'target-' + i;
     button.setAttribute('aria-label', a.name + ', ' + Math.ceil(a.hp) + ' HP. Intends ' + intent + (a.known ? '. Weak to ' + a.weakness : '. Weakness unknown'));
@@ -1123,14 +1534,14 @@ function renderBattle() {
     const attack = document.createElement('span'); attack.className = 'enemy-intent'; attack.textContent = intent;
     button.append(name, meta, health, attack);
     if (a.known) { const weakness = document.createElement('span'); weakness.className = 'enemy-intent enemy-weakness'; weakness.textContent = 'WEAK · ' + a.weakness.toUpperCase(); button.append(weakness); }
-    const squadInfo = battle.tournament && a.party ? 'Squad: ' + a.party.map(member => member.name + ' · ' + member.move).join(', ') + ' · Gear +' + (a.gear?.attack || 0) + ' ATK / ' + (a.gear?.defense || 0) + ' DEF' : '';
+    const squadInfo = battle.tournament && a.party ? 'Squad: ' + a.party.map(member => member.name + ' ' + member.hp + '/' + member.maxHp + ' HP · ' + (member.skill?.name || member.move || member.role)).join(', ') + ' · Gear +' + (a.gear?.attack || 0) + ' ATK / ' + (a.gear?.defense || 0) + ' DEF' : '';
     if (squadInfo) button.title = squadInfo;
     button.onclick = () => {
       battle.target = a; battle.cameraState = 'target'; battle.cameraFocusActor = player; battle.cameraTargetActor = a;
       battle.cameraTimer = reducedMotion ? 0 : .82; renderBattle();
     };
     button.onfocus = button.onmouseenter = () => setCommandHint(a.name + ' plans ' + intent + (a.known ? ' · Weak to ' + a.weakness + '.' : ' · weakness unknown.') + (squadInfo ? ' ' + squadInfo : ''));
-    button.disabled = waiting;
+    button.disabled = waiting || !playerActive;
     return button;
   }));
   setGroup('positions', battle.positions.map((p, i) => {
@@ -1148,10 +1559,11 @@ function renderBattle() {
     button.dataset.battleControl = 'position-' + i;
     button.setAttribute('aria-current', battle.place === i);
     button.setAttribute('aria-label', p.name + (p.cover ? ', gun cover' : ', open ground') + (battle.place === i ? ', current position' : ''));
-    button.disabled = waiting || battle.moved || battle.place === i;
+    button.disabled = waiting || !playerActive || battle.moved || battle.place === i;
     return button;
   }));
-  setGroup('commands', COMMANDS.filter(c => !c.show || c.show()).map(c => {
+  const shownCommands = COMMANDS.filter(c => !c.show || c.show()).filter(c => !battle.domain || !['Call friend', 'End turn'].includes(c.name));
+  setGroup('commands', shownCommands.map(c => {
     const button = document.createElement('button');
     const name = document.createElement('span'); name.className = 'command-name'; name.textContent = c.label?.() || c.name;
     const key = document.createElement('span'); key.className = 'command-key'; key.textContent = COMMAND_DIGITS[c.name];
@@ -1160,12 +1572,12 @@ function renderBattle() {
     button.onclick = () => command(c);
     button.onfocus = button.onmouseenter = () => setCommandHint(commandUnavailable(c, battle.target) || c.help(battle.target));
     button.dataset.battleControl = c.name;
-    button.disabled = waiting || !c.can(battle.target);
+    button.disabled = waiting || !playerActive || !c.can(battle.target);
     return button;
   }));
-  $('commandHint').textContent = waiting ? 'Rivals act, and your party fights alongside you.' : battle.moved
+  $('commandHint').textContent = !playerActive ? 'Your squad is out. Rival squads continue until this match is scored.' : waiting ? 'All three rival squads resolve one command.' : battle.moved
     ? 'Movement used. Choose an action; enemy intent updates at turn end.'
-    : (COMMANDS.find(c => c.name === 'Shoot')?.help(battle.target) || 'Choose an action.');
+    : (COMMANDS.find(c => c.name === 'Shoot')?.help(battle.target) || 'Choose a command.');
   $('positionHint').textContent = battle.moved ? 'POSITION · ' + battle.positions[battle.place]?.name.toUpperCase() + ' · MOVE USED' : '';
   if (focusId && !waiting) {
     const next = [...$('battle').querySelectorAll('button')].find(b => b.dataset.battleControl === focusId && !b.disabled);
@@ -1188,10 +1600,45 @@ function layoutBattleUi() {
     } else {
       button.style.transform = '';
       const spread = (i - (targets.length - 1) / 2) * (small ? Math.min(220, innerWidth * .44) : 24);
-      button.style.left = clamp(point.x + spread, small ? 98 : 145, innerWidth - (small ? 98 : 145)) + 'px';
+      const halfWidth = button.getBoundingClientRect().width / 2;
+      const safeMargin = small ? 8 : 10;
+      button.style.left = clamp(point.x + spread, halfWidth + safeMargin, innerWidth - halfWidth - safeMargin) + 'px';
       button.style.top = clamp(point.y, 132, innerHeight - (small ? 210 : 130)) + 'px';
     }
   });
+  if (small && !portrait && targets.length > 1) {
+    const margin = 8, gap = 10;
+    const cards = targets.map(button => ({ button, rect: button.getBoundingClientRect() }))
+      .sort((a, b) => a.rect.left - b.rect.left);
+    for (let index = 1; index < cards.length; index++) {
+      const current = cards[index];
+      for (let previousIndex = 0; previousIndex < index; previousIndex++) {
+        const previous = cards[previousIndex];
+        const verticalOverlap = Math.min(current.rect.bottom, previous.rect.bottom) - Math.max(current.rect.top, previous.rect.top);
+        const needed = previous.rect.right + gap - current.rect.left;
+        if (verticalOverlap > 2 && needed > 0) {
+          current.button.style.left = (parseFloat(current.button.style.left) + needed) + 'px';
+          current.rect = current.button.getBoundingClientRect();
+        }
+      }
+    }
+    const rightmost = Math.max(...cards.map(card => card.rect.right));
+    if (rightmost > innerWidth - margin) {
+      const shift = rightmost - innerWidth + margin;
+      cards.forEach(card => {
+        card.button.style.left = (parseFloat(card.button.style.left) - shift) + 'px';
+        card.rect = card.button.getBoundingClientRect();
+      });
+    }
+    const leftmost = Math.min(...cards.map(card => card.rect.left));
+    if (leftmost < margin) {
+      const shift = margin - leftmost;
+      cards.forEach(card => {
+        card.button.style.left = (parseFloat(card.button.style.left) + shift) + 'px';
+        card.rect = card.button.getBoundingClientRect();
+      });
+    }
+  }
   const positions = [...$('positions').querySelectorAll('button')];
   positions.forEach((button, i) => {
     const p = battle.positions[i]; if (!p) return;
@@ -1255,7 +1702,6 @@ function mainMenu() {
   $('playBtn').focus();
 }
 $('playBtn').onclick = startRun;
-$('prepStart').onclick = commitPrep;
 $('touchToggle').onclick = () => { useTouch = !useTouch; updateVisibility(); };
 $('againBtn').onclick = startRun;
 $('pauseBtn').onclick = () => setPaused(true);
@@ -1263,6 +1709,15 @@ $('resumeBtn').onclick = () => setPaused(false);
 $('quitBtn').onclick = $('menuBtn').onclick = mainMenu;
 $('prompt').onclick = interact;
 $('vehicleTouch').onclick = useVehicle;
+if (devMode) {
+  $('devHide').onclick = () => { devPanelHidden = true; updateVisibility(); };
+  $('devRestore').onclick = () => { devPanelHidden = false; updateVisibility(); renderDevPanel(); };
+  $('devStart').onclick = () => startRun($('devSeed').value || '1', true);
+  $('devAdvance').onclick = () => devAdvanceTime(competitionState?.preparation?.ticksRemaining || 60);
+  $('devResource').onclick = devInteractNearest;
+  $('devRound').onclick = devResolveRound;
+  $('devCopy').onclick = () => navigator.clipboard?.writeText(JSON.stringify(competitionState, null, 2));
+}
 
 function rotateLook(dx, dy, scale = .0038) {
   camYaw -= dx * scale;
@@ -1381,6 +1836,7 @@ holdButton('brakeTouch', value => { brake = value; });
 holdButton('sprintTouch', value => { sprint = value; });
 
 function updateExploration(dt) {
+  if (competitionState.phase !== 'preparation' || competitionState.contestants.find(entry => entry.id === playerContestantId)?.status !== 'active') return;
   const side = clamp(Number(keys.has('KeyD')) - Number(keys.has('KeyA')) + stick.x, -1, 1);
   const ahead = clamp(Number(keys.has('KeyW')) - Number(keys.has('KeyS')) + stick.y, -1, 1);
   camYaw += (Number(keys.has('ArrowLeft')) - Number(keys.has('ArrowRight'))) * dt * 1.75;
@@ -1392,25 +1848,25 @@ function updateExploration(dt) {
     walk(player, f.x * ahead - f.z * side, f.z * ahead + f.x * side, speed, dt);
   }
 
-  if (run.stage === 'drive') {
-    // Let the patrol arrive from the far end of the street while the taxi approaches.
-    patrol.z = Math.min(-4, patrol.z + dt * 6);
-    patrol.model.position.z = patrol.z;
-    if (player.car && gap(player, CHECKPOINT) <= 7.2) { checkpointBattle(); return; }
+  const contestant = competitionState.contestants.find(entry => entry.id === playerContestantId);
+  if (gap(player, contestant.location) > .01) {
+    const travel = CubeCompetition.moveContestant(competitionState, playerContestantId, { x: player.x, z: player.z }, dt);
+    if (travel.events.some(event => event.type === 'ActionRejected')) {
+      player.x = contestant.location.x; player.z = contestant.location.z;
+      if (player.car) { player.car.x = player.x; player.car.z = player.z; }
+    } else competitionState = travel.state;
   }
   const driver = actors.find(a => a.name === 'Taxi driver');
-  if (taxi.stolen && driver.z < 45) walk(driver, 0, 1, 3, dt);
+  const taxiNode = competitionState.resources.find(resource => resource.id === 'vehicle:taxi');
+  if (taxiNode.stolenBy && driver.z < 45) walk(driver, 0, 1, 3, dt);
   else driver.speed = 0;
   const local = actors.find(a => a.name === 'A local');
   const direction = local.z < -7.4 ? 1 : local.z > -5.4 ? -1 : local.walkDirection || 1;
   local.walkDirection = direction; walk(local, 0, direction, .85, dt);
 
-  if (run.stage === 'engine' && run.cooldown <= 0 && !player.car && gap(player, ENGINE) > 8) {
-    const enemy = actors.find(a => a.route && a.hp > 0 && gap(a, player) < 8 && clearWalk(a, player));
-    if (enemy) { roamingBattle(enemy); return; }
-  }
-  advanceStorm(dt);
-  if (player.hp <= 0) finish(false, 'The reality storm');
+  run.time += dt;
+  syncCompetitionActors();
+  advancePreparationClock(dt);
 }
 function clearWalk(a, b) {
   const n = Math.ceil(gap(a, b));
@@ -1446,6 +1902,11 @@ function drawMap() {
   const dest = objectivePoint();
   mapDot(dest.x, dest.z, 6.5, '#ffd181');
   if (dest !== ENGINE) mapDot(ENGINE.x, ENGINE.z, 4, '#dd9cff');
+  if (competitionState && competitionState.phase === 'preparation') {
+    const colors = { companion: '#ff70bd', loot: '#ffd181', vehicle: '#69eaff', shop: '#f6c85f', training: '#c398ff', clinic: '#8ee6a5', hostile: '#ff7b67' };
+    for (const resource of competitionState.resources.filter(resourceAvailable)) mapDot(resource.location.x, resource.location.z, 2.3, colors[resource.type] || '#ffffff');
+    for (const contestant of competitionState.contestants.filter(entry => entry.id !== playerContestantId && entry.status === 'active')) mapDot(contestant.location.x, contestant.location.z, 3.2, LEADS.find(lead => lead.name.toLowerCase() === contestant.lead)?.color || '#ffffff');
+  }
   mapDot(player.x, player.z, 5.5, '#69eaff');
   mapCtx.fillStyle = '#f7f0ff'; mapCtx.font = 'bold 16px system-ui'; mapCtx.fillText('N', 8, 22);
 }
@@ -1453,18 +1914,19 @@ function updateHud() {
   if (!run || (mode !== 'explore' && mode !== 'battle')) return;
   const [label, goal] = OBJECTIVES[run.stage];
   const point = objectivePoint();
-  const outside = gap(player, ENGINE) > run.radius;
-  const living = actors.filter(a => a.hp > 0 && (a.route || a.kind === 'lead')).length + (battle?.final ? 1 : 4);
+  const outside = false;
+  const living = competitionState?.contestants.filter(contestant => contestant.status === 'active' && contestant.lives > 0).length || 0;
+  const contestant = competitionState?.contestants.find(entry => entry.id === playerContestantId);
   $('stageLabel').textContent = label;
-  $('objective').textContent = mode === 'battle' ? player.name + ' · ' + battle.title : goal + ' · ' + Math.round(gap(player, point)) + ' m';
+  $('objective').textContent = mode === 'battle' ? player.name + ' · ' + battle.title :
+    goal + (run.stage === 'preparation' ? ' · ' + Math.ceil(competitionState.preparation.ticksRemaining) + ' sec · ' + Math.round(gap(player, point)) + ' m' : '');
   $('radioText').textContent = mode === 'battle'
-    ? (outside ? 'Outside the safe circle. Rounds cost storm damage.' : 'Choose a position, then spend an action.')
+    ? (battle.playerActive ? 'One command advances all four squads. Click a rival or choose a battlefield position.' : 'Spectating the remaining squads; the match continues to its score.')
     : run.radio;
-  const circuit = run.tournament ? ' · Tournament ' + run.tournament + '/' + MAX_TOURNAMENTS + ' · ' + run.lives + '/' + MAX_LIVES + ' lives' : '';
-  $('numbers').textContent = Math.ceil(player.hp) + '/' + player.maxHp + ' HP · ' + player.focus + ' Focus · ' + living + ' left' + circuit + ' · ' +
-    (outside ? 'In storm' : run.time <= 32 ? 'Storm in ' + fmtTime(32 - run.time) : 'Circle ' + Math.ceil(run.radius) + ' m') +
+  $('numbers').textContent = Math.ceil(player.hp) + '/' + player.maxHp + ' HP · ' + player.focus + ' Focus · $' + (contestant?.inventory.currency || 0) +
+    ' · ' + living + ' alive · T' + Math.max(1, run.tournament) + '/' + MAX_TOURNAMENTS + ' · ' + run.lives + '/' + MAX_LIVES + ' lives' +
     (run.wanted ? ' · Wanted ★' : '') + (player.car ? ' · ' + Math.round(Math.abs(player.car.speed) * 2.24) + ' mph' : '');
-  $('stormTint').style.opacity = outside ? .8 : 0;
+  $('stormTint').style.opacity = 0;
   const action = mode === 'explore' && interaction();
   setVisible('prompt', Boolean(action) && !(useTouch && action.act === useVehicle));
   if (action) $('prompt').textContent = (useTouch ? '' : '[E] ') + action.label;
@@ -1545,8 +2007,8 @@ function placeBattleMarkers() {
     ring.material = gmat(battle.place === i ? '#ffd181' : '#69eaff');
     ring.position.set(p.x, groundAt(p.x, p.z, .8) + .19, p.z);
   });
-  enemyRing.visible = Boolean(battle);
-  if (battle) enemyRing.position.set(battle.target.x, battle.target.y + .19, battle.target.z);
+  enemyRing.visible = Boolean(battle?.target);
+  if (battle?.target) enemyRing.position.set(battle.target.x, battle.target.y + .19, battle.target.z);
 }
 let last = performance.now();
 function frame(now) {
@@ -1564,7 +2026,7 @@ function frame(now) {
     updateEffects(dt);
     clock += dt;
   }
-  engineCore.visible = run.stage === 'engine';
+  engineCore.visible = run.stage === 'tournament';
   if (!reducedMotion) engineCore.rotation.set(.32, clock * .66, .26);
   stormWall.scale.set(run.radius, 1, run.radius);
   stormWall.material.uniforms.time.value = clock;
@@ -1579,5 +2041,6 @@ function frame(now) {
   renderer.render(scene, camera);
 }
 updateVisibility();
+if (devMode) startRun(new URLSearchParams(location.search).get('seed') || $('devSeed').value || '1', true);
 requestAnimationFrame(frame);
 })();
